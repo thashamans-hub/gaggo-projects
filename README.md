@@ -34,6 +34,8 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 📱 PWA | Installerbar, offline-shell, service worker |
 | 🐙 GitHub | Live-profil och repo-statistik via GitHub API, direktlänkar till repo och ZIP |
 | 🔗 Dela samling | Komprimerad länk i URL:en + QR-kod; mottagaren kan spara galleriet i sitt eget terrarium |
+| 📶 Offline-kö | Filer läggs i IndexedDB och laddas upp automatiskt när anslutningen återvänder |
+| ♿ Tillgänglighet | Skip-länk, fokusfälla i dialoger och paginering för stora samlingar |
 
 ## 🚀 Kom igång
 

@@ -45,7 +45,7 @@ async function test(name, fn) {
   const Z = sandbox.TerrariumZip;
   const ZR = sandbox.TerrariumZipReader;
 
-  console.log('\n🌿 GaGGos Projects 18.0 – tester\n');
+  console.log('\n🌿 GaGGos Projects 19.0 – tester\n');
 
   await test('standardinställningar laddas', () => {
     assert.strictEqual(T.settings.provider, 'tmpfiles');
@@ -210,6 +210,13 @@ async function test(name, fn) {
     assert.strictEqual(good.ok, true);
     const badSupa = await T.testConnection('supabase', { supabase: { url: 'Gaggo', anonKey: '' } });
     assert.strictEqual(badSupa.ok, false);
+  });
+
+  await test('offline-kö sparas och rensas', () => {
+    T.savePendingUploads([{ qid: 'p1', name: 'a.txt', size: 3 }]);
+    assert.strictEqual(T.getPendingUploads().length, 1);
+    T.savePendingUploads([]);
+    assert.strictEqual(T.getPendingUploads().length, 0);
   });
 
   console.log(`\n${passed} tester godkända, ${failed} misslyckade 🌿\n`);

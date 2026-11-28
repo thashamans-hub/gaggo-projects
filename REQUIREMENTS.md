@@ -38,6 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
+## Nya i 19.0
+- Offline-kön sparas i IndexedDB + localStorage och återupptas automatiskt vid uppstart/anslutning.
+- Stora samlingar pagineras 60 filer i taget (“Visa fler”).
+- Tillgänglighet: skip-länk till filvyn och fokusfälla i öppna dialoger.
+
 ## Nya i 18.0
 - Delad samling kan **sparas** i den egna vaulten med “Spara i mitt terrarium”.
 - Samlingslänken visas även som **QR-kod** i delningsdialogen.

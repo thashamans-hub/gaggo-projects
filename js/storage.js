@@ -13,6 +13,7 @@
   var LS_ACHIEVEMENTS = 'terrarium.achievements.v1';
   var LS_TRASH = 'terrarium.trash.v1';
   var LS_RECENT = 'terrarium.recent.v1';
+  var LS_PENDING_UPLOADS = 'terrarium.pending-uploads.v1';
   var DB_NAME = 'terrarium-files';
   var STORE = 'files';
 
@@ -696,6 +697,11 @@
     // Används av backup-restore för att lägga tillbaka lokala filblobar.
     putFileBlob: function (id, blob) { return idbPut(id, blob); },
     getFileBlob: function (id) { return idbGet(id); },
+
+    // Offline-uppladdningar sparas i IndexedDB + localStorage.
+    getPendingUploads: function () { return readJSON(LS_PENDING_UPLOADS, []); },
+    savePendingUploads: function (list) { writeJSON(LS_PENDING_UPLOADS, list); return list; },
+    deletePendingUpload: function (qid) { return idbDelete('__pending_' + qid); },
 
     // Senaste kommandona i paletten.
     getRecentCommands: function () { return readJSON(LS_RECENT, []); },

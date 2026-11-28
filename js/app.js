@@ -45,6 +45,7 @@
     cleanupIds: [],
     qrUrl: '',
     sharedMode: false,
+    visibleLimit: 60,
     contentMatches: null,
     contentToken: 0,
     dragFileId: null
@@ -917,7 +918,13 @@
       }
     } else {
       var empty2 = $('#emptyState'); if (empty2) empty2.hidden = true;
-      grid.innerHTML = list.map(fileCard).join('');
+      var visible = list.slice(0, state.visibleLimit || 60);
+      grid.innerHTML = visible.map(fileCard).join('');
+      var more = $('#loadMore');
+      if (more) {
+        more.hidden = list.length <= visible.length;
+        more.textContent = 'Visa fler filer (' + (list.length - visible.length) + ' kvar)';
+      }
       observeReveals(grid);
     }
     renderStats();
@@ -1051,25 +1058,19 @@
       files = files.slice(0, 25);
     }
     if (navigator.onLine === false) {
-      // Kö offline: startas automatiskt när vi är online igen.
+      // Kö offline: spara bloben i IndexedDB så den överlever omstart.
       state.queueToken++;
-      var queued = files.map(function (f) {
+      var list = Store.getPendingUploads();
+      Promise.all(files.map(function (f) {
         var qid = uidLocal();
         var sub = folder || (f.webkitRelativePath ? String(f.webkitRelativePath).split('/')[0] : '');
-        state.queue[qid] = { qid: qid, pct: 0, status: 'paused', name: f.name, folder: sub, pending: f };
-        return f;
-      });
-      renderQueue();
-      toast('Du är offline – ' + queued.length + ' uppladdning(ar) köade och startar när anslutningen kommer tillbaka.', 'err');
-      window.addEventListener('online', function once() {
-        window.removeEventListener('online', once);
-        var pending = [];
-        Object.keys(state.queue).forEach(function (k) {
-          var q = state.queue[k];
-          if (q.status === 'paused' && q.pending) { pending.push(q.pending); delete state.queue[k]; }
-        });
+        list.push({ qid: qid, name: f.name, folder: sub, type: f.type, size: f.size });
+        state.queue[qid] = { qid: qid, pct: 0, status: 'paused', name: f.name, folder: sub };
+        return Store.putFileBlob('__pending_' + qid, f);
+      })).then(function () {
+        Store.savePendingUploads(list);
         renderQueue();
-        if (pending.length) uploadFiles(pending);
+        toast('Du är offline – ' + files.length + ' fil(er) sparade i kön och laddas upp när du är ansluten igen.', 'err');
       });
       return;
     }
@@ -1469,6 +1470,29 @@
       renderFiles();
       toast(n + ' länkar förnyade 🔄');
       Store.logActivity('renew', n + ' länkar');
+    });
+  }
+
+  function processPendingUploads() {
+    var pending = Store.getPendingUploads();
+    if (!pending.length || navigator.onLine === false) return;
+    Promise.all(pending.map(function (p) {
+      return Store.getFileBlob('__pending_' + p.qid).then(function (blob) {
+        if (!blob) return null;
+        return new File([blob], p.name || 'fil', { type: p.type || blob.type || 'application/octet-stream' });
+      });
+    })).then(function (files) {
+      var valid = files.filter(Boolean);
+      Store.savePendingUploads([]);
+      pending.forEach(function (p) {
+        Store.deletePendingUpload(p.qid);
+        delete state.queue[p.qid];
+      });
+      renderQueue();
+      if (valid.length) {
+        toast('Återupptar ' + valid.length + ' köade uppladdningar 🔄');
+        uploadFiles(valid);
+      }
     });
   }
 
@@ -2048,6 +2072,7 @@
     applyTheme(); applyWallpaper(); applyWallpaperRotation(); applyBrand(); renderProvider(); renderProjects(); renderTrash(); renderTagColors(); loadGitHubInfo();
     var ab = $('#ambientBtn'); if (ab) ab.classList.toggle('active', !!state.ambient);
     if (!state.autoRenewStarted) { state.autoRenewStarted = true; startAutoRenew(); }
+    processPendingUploads();
     var dot = $('#activityDot'); if (dot) dot.hidden = Store.getActivity().length === 0;
     if (/^#c=/.test(location.hash)) {
       state.ready = true;
@@ -2396,6 +2421,10 @@
     $('#previewQr') && $('#previewQr').addEventListener('click', function () {
       if (state.previewId) openQr(state.previewId);
     });
+    $('#loadMore') && $('#loadMore').addEventListener('click', function () {
+      state.visibleLimit = (state.visibleLimit || 60) + 60;
+      renderFiles();
+    });
     $('#saveShared') && $('#saveShared').addEventListener('click', saveSharedCollection);
     $('#qrCopy') && $('#qrCopy').addEventListener('click', function () {
       if (!state.qrUrl) return;
@@ -2465,6 +2494,18 @@
       var tag = document.activeElement && document.activeElement.tagName;
       var typing = /INPUT|TEXTAREA|SELECT/.test(tag);
       if (e.key === 'Escape') { if ($$('.modal.open').length) closeAllModals(); else clearSelection(); return; }
+      if (e.key === 'Tab') {
+        var modal = $('.modal.open');
+        if (modal) {
+          var f = $$('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])', modal)
+            .filter(function (x) { return !!x.getClientRects().length; });
+          if (f.length) {
+            var first = f[0], last = f[f.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          }
+        }
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
         e.preventDefault();
@@ -2587,7 +2628,11 @@
       var b = $('#offlineBanner');
       if (b) b.hidden = navigator.onLine !== false;
     }
-    window.addEventListener('online', function () { syncOnline(); toast('Anslutningen är tillbaka 🌿'); });
+    window.addEventListener('online', function () {
+      syncOnline();
+      toast('Anslutningen är tillbaka 🌿');
+      processPendingUploads();
+    });
     window.addEventListener('offline', syncOnline);
     syncOnline();
   }

@@ -10,15 +10,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=180">
+  <link rel="stylesheet" href="css/styles.css?v=190">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
-  <script src="js/config.js?v=180" defer></script>
-  <script src="js/storage.js?v=180" defer></script>
-  <script src="js/zip.js?v=180" defer></script>
-  <script src="js/zipread.js?v=180" defer></script>
-  <script src="js/app.js?v=180" defer></script>
+  <script src="js/config.js?v=190" defer></script>
+  <script src="js/storage.js?v=190" defer></script>
+  <script src="js/zip.js?v=190" defer></script>
+  <script src="js/zipread.js?v=190" defer></script>
+  <script src="js/app.js?v=190" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#vault">Hoppa till filerna</a>
 
   <!-- FULLSKÄRMS-BAKGRUND -->
   <div class="wallpaper" aria-hidden="true"></div>
@@ -264,6 +265,7 @@
       </div>
 
       <div class="file-grid" id="fileGrid"></div>
+      <button class="btn btn-ghost load-more" id="loadMore" hidden>Visa fler filer</button>
           <div class="empty" id="emptyState" hidden>
             <div class="empty-ic">🦎</div>
             <h3 id="emptyTitle">Terrariet är tomt</h3>

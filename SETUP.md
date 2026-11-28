@@ -121,7 +121,15 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 18.0
+## 4. Nytt i 19.0
+
+- **Offline-kö som överlever omstart** – filer sparas i IndexedDB och laddas upp automatiskt när du är online igen.
+- **Paginering** – “Visa fler filer” för samlingar över 60 filer.
+- **Tillgänglighet** – skip-länk och fokusfälla i dialoger.
+
+## 4p. Tidigare versioner
+
+### Nytt i 18.0
 
 - **Spara delad samling** – knapp i den delade vyn som lägger över filerna i din egen samling.
 - **QR för samlingslänk** – delningsdialogen visar QR-kod direkt.
