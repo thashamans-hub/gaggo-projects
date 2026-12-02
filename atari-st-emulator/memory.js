@@ -11,6 +11,7 @@ EstyJs.Memory = function (opts) {
     var ramDataView = new DataView(ram);
     var rom = new ArrayBuffer(0);
     var romDataView = new DataView(rom);
+    var romMask = 0x3ffff;
 
     var io = opts.io;
     var bug = opts.bug;
@@ -31,6 +32,7 @@ EstyJs.Memory = function (opts) {
             if (arrayBuffer) {
                 rom = arrayBuffer;
                 romDataView = new DataView(rom);
+                romMask = (rom.byteLength > 0) ? (rom.byteLength - 1) : romMask;
                 self.loaded++;
             }
         };
@@ -62,7 +64,7 @@ EstyJs.Memory = function (opts) {
 
         if (addr >= 0xe00000 & addr < 0xf00040) {
             //system rom
-            return romDataView.getUint8(addr & 0x3ffff);
+            return romDataView.getUint8(addr & romMask);
             //return 0xff;
         }
 
@@ -78,7 +80,7 @@ EstyJs.Memory = function (opts) {
         }
 
         if (addr >= 0xfc0000 & addr < 0xff0000) {
-            return romDataView.getUint8(addr & 0x3ffff);
+            return romDataView.getUint8(addr & romMask);
         }
 
         if (addr >= 0xff0000) {
@@ -105,7 +107,7 @@ EstyJs.Memory = function (opts) {
 
         if (addr >= 0xe00000 & addr < 0xf00040) {
             //system rom
-            return romDataView.getUint16(addr & 0x3ffff);
+            return romDataView.getUint16(addr & romMask);
             //return 0xff;
         }
 
@@ -115,7 +117,7 @@ EstyJs.Memory = function (opts) {
         }
 
         if (addr >= 0xfc0000 & addr < 0xff0000) {
-            return romDataView.getUint16(addr & 0x3ffff);
+            return romDataView.getUint16(addr & romMask);
         }
 
         //default to reading one byte at a time for all other memory addresses
@@ -138,7 +140,7 @@ EstyJs.Memory = function (opts) {
 
         if (addr > 0xe00000 & addr < 0xf00040) {
             //system rom
-            return romDataView.getInt32(addr & 0x3ffff);
+            return romDataView.getInt32(addr & romMask);
             //return 0xff;
         }
 
@@ -148,7 +150,7 @@ EstyJs.Memory = function (opts) {
         }
 
         if (addr >= 0xfc0000 & addr < 0xff0000) {
-            return romDataView.getInt32(addr & 0x3ffff);
+            return romDataView.getInt32(addr & romMask);
         }
 
         //default to reading one byte at a time for all other memory addresses
