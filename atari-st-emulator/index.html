@@ -3,80 +3,140 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Atari ST Emulator</title>
+  <meta name="theme-color" content="#09090f">
+  <title>Atari ST Emulator Pro</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="bg-grid"></div>
   <div class="app">
     <header class="topbar">
-      <div>
-        <h1>Atari ST Emulator</h1>
-        <p class="subtitle">Webbaserad emulator byggd på EstyJS. Dra in din egen lagliga diskimage (.st, .msa, .zip).</p>
+      <div class="brand">
+        <div class="logo">ST</div>
+        <div>
+          <p class="eyebrow">RETRO WORKSTATION</p>
+          <h1>Atari ST Emulator <span class="pro">PRO</span></h1>
+          <p class="subtitle">Kör lagliga Atari ST-diskimages i webbläsaren. Byggd på EstyJS + EmuTOS, med moderna kontrollverktyg.</p>
+        </div>
       </div>
-      <div class="badge">EmuTOS</div>
+      <div class="topbar-right">
+        <div class="pill" id="romPill">ROM: laddar…</div>
+        <div class="pill pill-accent">EmuTOS 192K</div>
+      </div>
     </header>
 
     <main class="layout">
-      <section class="screen-panel">
-        <div class="canvas-wrap">
-          <canvas id="EstyJsOutput" width="640" height="400"></canvas>
+      <section class="screen-panel panel">
+        <div class="panel-head">
+          <div>
+            <h2>Display</h2>
+            <p class="muted">Klicka i skärmen för tangentbordsfokus. Joystick: pilar + Ctrl.</p>
+          </div>
+          <div class="screen-actions">
+            <button id="btnScreenshot" class="ghost" type="button">Skärmdump</button>
+            <button id="btnFullscreen" class="ghost" type="button">Helskärm</button>
+          </div>
         </div>
+
+        <div class="canvas-shell" id="canvasShell">
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="EstyJsOutput" width="640" height="400"></canvas>
+            <div class="scanlines" id="scanlines"></div>
+          </div>
+        </div>
+
         <div class="status-row">
-          <span id="status">Startar emulatorn…</span>
-          <span id="fps"></span>
+          <div class="status-left">
+            <span class="dot" id="statusDot"></span>
+            <span id="status">Startar emulatorn…</span>
+          </div>
+          <div class="status-right">
+            <span id="driveStatus">A: tom | B: tom</span>
+            <span id="fps"></span>
+          </div>
         </div>
       </section>
 
       <aside class="controls-panel">
-        <div class="card">
-          <h2>Diskett</h2>
-          <p class="help">Använd en laglig diskimage du äger. Gods och andra kommersiella spel ingår inte.</p>
+        <div class="panel card">
+          <h2>Disk &amp; Media</h2>
+          <p class="help">Dra in din egen lagliga diskimage. Inga kommersiella spel inkluderas.</p>
 
           <label class="field">
             <span>Drive A</span>
-            <input type="file" id="fileA" accept=".st,.msa,.zip,.sts">
+            <div class="field-row">
+              <input type="file" id="fileA" accept=".st,.msa,.zip,.sts">
+              <button id="clearA" class="ghost small" type="button">Rensa</button>
+            </div>
           </label>
 
           <label class="field">
-            <span>Drive B (valfritt)</span>
-            <input type="file" id="fileB" accept=".st,.msa,.zip,.sts">
+            <span>Drive B</span>
+            <div class="field-row">
+              <input type="file" id="fileB" accept=".st,.msa,.zip,.sts">
+              <button id="clearB" class="ghost small" type="button">Rensa</button>
+            </div>
           </label>
 
           <div id="dropZone" class="drop-zone" tabindex="0">
             <strong>Dra och släpp diskimage här</strong>
-            <span>eller använd filväljaren ovan</span>
+            <span>.st .msa .zip .sts → laddas i Drive A</span>
+          </div>
+
+          <div class="recent">
+            <div class="recent-head">
+              <span>Senaste filer</span>
+              <button id="clearRecent" class="link-btn" type="button">Rensa lista</button>
+            </div>
+            <ul id="recentList" class="recent-list"></ul>
           </div>
         </div>
 
-        <div class="card">
+        <div class="panel card">
           <h2>Kontroller</h2>
           <div class="buttons">
             <button id="btnReset" type="button">Reset</button>
             <button id="btnPause" type="button">Pausa</button>
             <button id="btnSound" type="button">Ljud på</button>
-            <button id="btnFullscreen" type="button">Helskärm</button>
+            <button id="btnScreenshot2" type="button">Skärmdump</button>
+            <button id="btnLoadState" type="button">Ladda snapshot</button>
+            <input type="file" id="loadStateInput" accept=".sts" hidden>
           </div>
           <div class="checks">
-            <label><input type="checkbox" id="joystick" checked> Joystick (piltangenter + Ctrl)</label>
+            <label><input type="checkbox" id="joystick" checked> Joystick (pilar + Ctrl)</label>
             <label><input type="checkbox" id="frameskip"> Frameskip</label>
             <label><input type="checkbox" id="ram" checked> 1 MB RAM</label>
+            <label><input type="checkbox" id="crt" checked> CRT-scanlines</label>
+          </div>
+          <div class="field compact">
+            <span>Skalning</span>
+            <select id="scaleMode">
+              <option value="fit">Anpassa</option>
+              <option value="actual">1:1</option>
+              <option value="wide">Bred</option>
+            </select>
           </div>
         </div>
 
-        <div class="card">
-          <h2>Tips</h2>
-          <ul class="tips">
-            <li>Klicka i emulatorn för att ge den tangentbordsfokus.</li>
-            <li>Om inget händer: tryck <b>Reset</b> efter att du laddat en disk.</li>
-            <li>Kör via en lokal webbserver (inte direkt via filsystemet) för att TOS/ROM ska laddas korrekt.</li>
-          </ul>
+        <div class="panel card">
+          <h2>Snabbkommandon</h2>
+          <div class="kbd-grid">
+            <div><kbd>↑↓←→</kbd><span>Rörelse</span></div>
+            <div><kbd>Ctrl</kbd><span>Fire / knapp</span></div>
+            <div><kbd>Enter</kbd><span>Start / bekräfta</span></div>
+            <div><kbd>F11</kbd><span>Webbläsar-fullskärm</span></div>
+            <div><kbd>Alt+P</kbd><span>Pausa (app)</span></div>
+            <div><kbd>Alt+R</kbd><span>Reset (app)</span></div>
+            <div><kbd>Alt+S</kbd><span>Skärmdump</span></div>
+          </div>
+          <p class="help small-note">Appgenvägar fungerar när fokus inte är i ett textfält.</p>
         </div>
       </aside>
     </main>
 
     <footer class="footer">
-      <span>Byggd på <a href="https://github.com/dmcoles/EstyJs" target="_blank" rel="noreferrer">EstyJS</a> (GPL-2.0).</span>
-      <span>Inga kommersiella ROM:ar eller spel inkluderas.</span>
+      <span>Byggd på <a href="https://github.com/dmcoles/EstyJs" target="_blank" rel="noreferrer">EstyJS</a> (GPL-2.0) · EmuTOS.</span>
+      <span>Inga kommersiella ROM:ar/spel medföljer. Använd egna lagliga images.</span>
     </footer>
   </div>
 

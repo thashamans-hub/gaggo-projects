@@ -230,5 +230,7 @@ function EstyJs(output) {
         return keyboard.mouseLocked();
 	}
 
+	self._debug = function() { return { loaded: memory.loaded, running: running }; };
+
 	return self;
 }
