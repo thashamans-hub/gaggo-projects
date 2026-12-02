@@ -38,6 +38,9 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
+## Nya i 20.0
+- **Egna album** sparas i localStorage: namn, färg och ikon redigeras i en egen dialog; filer tilldelas via bulk eller drag till album-samlingen.
+
 ## Nya i 19.0
 - Offline-kön sparas i IndexedDB + localStorage och återupptas automatiskt vid uppstart/anslutning.
 - Stora samlingar pagineras 60 filer i taget (“Visa fler”).

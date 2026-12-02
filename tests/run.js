@@ -45,7 +45,7 @@ async function test(name, fn) {
   const Z = sandbox.TerrariumZip;
   const ZR = sandbox.TerrariumZipReader;
 
-  console.log('\n🌿 GaGGos Projects 19.0 – tester\n');
+  console.log('\n🌿 GaGGos Projects 20.0 – tester\n');
 
   await test('standardinställningar laddas', () => {
     assert.strictEqual(T.settings.provider, 'tmpfiles');
@@ -217,6 +217,13 @@ async function test(name, fn) {
     assert.strictEqual(T.getPendingUploads().length, 1);
     T.savePendingUploads([]);
     assert.strictEqual(T.getPendingUploads().length, 0);
+  });
+
+  await test('egna album sparas', () => {
+    T.saveAlbums([{ id: 'al1', name: 'Semester', color: '#9bff5a', icon: '🌿' }]);
+    assert.strictEqual(T.getAlbums()[0].name, 'Semester');
+    T.saveAlbums([]);
+    assert.strictEqual(T.getAlbums().length, 0);
   });
 
   console.log(`\n${passed} tester godkända, ${failed} misslyckade 🌿\n`);

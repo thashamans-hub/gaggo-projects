@@ -46,6 +46,7 @@
     qrUrl: '',
     sharedMode: false,
     visibleLimit: 60,
+    albums: [],
     contentMatches: null,
     contentToken: 0,
     dragFileId: null
@@ -475,9 +476,14 @@
       collButton('pinned', '', 'pin', 'Fästa', files.filter(function (f) { return f.pinned; }).length) +
       collButton('recent', '', 'activity', 'Senaste 7 dagarna', recent) +
       collButton('duplicates', '', 'copy', 'Dubletter', files.filter(isDuplicate).length);
+    var albumHtml = state.albums.length ? '<div class="coll-group">Album <button class="coll-add" data-new-album title="Nytt album">+</button></div>' +
+      state.albums.map(function (a) {
+        var n = files.filter(function (f) { return (f.albums || []).indexOf(a.id) >= 0; }).length;
+        return collButton('album', a.id, 'folder', String(a.icon || '🌿') + ' ' + a.name, n, a.color);
+      }).join('') : '';
     var folderKeys = Object.keys(folders).sort();
-    if (folderKeys.length) {
-      html += '<div class="coll-group">Mappar</div>';
+    if (folderKeys.length || state.albums.length) {
+      html += '<div class="coll-group">Mappar &amp; album</div>' + albumHtml;
       html += folderKeys.map(function (k) { return collButton('folder', k, 'folder', k, folders[k]); }).join('');
     }
     var tagKeys = Object.keys(tags).sort();
@@ -744,6 +750,51 @@
     ];
   }
 
+  function renderAlbumList() {
+    var wrap = $('#albumList');
+    if (!wrap) return;
+    if (!state.albums.length) { wrap.innerHTML = '<div class="hint">Inga album ännu – klicka "+ Nytt album".</div>'; return; }
+    var icons = ['🌿','📂','🦎','⭐','🎨','📸','🎵','💾','🏠','🔥'];
+    wrap.innerHTML = state.albums.map(function (a, i) {
+      return '<div class="album-row" data-album-row="' + esc(a.id) + '">' +
+        '<select data-album-icon="' + esc(a.id) + '" aria-label="Ikon">' + icons.map(function (x) {
+          return '<option value="' + x + '"' + (a.icon === x ? ' selected' : '') + '>' + x + '</option>';
+        }).join('') + '</select>' +
+        '<input type="color" data-album-color="' + esc(a.id) + '" value="' + esc(a.color || '#9bff5a') + '" aria-label="Färg">' +
+        '<input type="text" data-album-name="' + esc(a.id) + '" value="' + esc(a.name) + '" aria-label="Namn">' +
+        '<button class="album-del" data-album-del="' + esc(a.id) + '" aria-label="Ta bort">' + icon('trash') + '</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function addAlbum() {
+    var id = (crypto.randomUUID && crypto.randomUUID()) || ('a' + Date.now() + Math.random());
+    state.albums.push({ id: id, name: 'Nytt album ' + (state.albums.length + 1), color: '#9bff5a', icon: '🌿' });
+    Store.saveAlbums(state.albums);
+    renderAlbumList(); renderCollections();
+    toast('Album skapat');
+  }
+
+  function bulkAlbum() {
+    var list = state.albums;
+    if (!list.length) { openModal('albumsModal'); toast('Skapa ett album först'); return; }
+    var name = window.prompt('Lägg till i album (namn):\n\n' + list.map(function (a) { return '• ' + a.name; }).join('\n'));
+    if (!name) return;
+    var album = list.find(function (a) { return a.name.toLowerCase() === name.trim().toLowerCase(); }) ||
+      list.find(function (a) { return a.name.toLowerCase().indexOf(name.trim().toLowerCase()) >= 0; });
+    if (!album) { toast('Albumet hittades inte', 'err'); return; }
+    var ids = Array.from(state.selected.size ? state.selected : state.files.map(function (f) { return f.id; }));
+    ids.forEach(function (id) {
+      var f = findFile(id); if (!f) return;
+      f.albums = (f.albums || []).slice();
+      if (f.albums.indexOf(album.id) < 0) f.albums.push(album.id);
+      Store.updateMeta(f);
+    });
+    clearSelection(); renderFiles();
+    toast(ids.length + ' filer tillagda i ' + album.name + ' ' + album.icon);
+    Store.logActivity('album', album.name + ': ' + ids.length);
+  }
+
   function renderCleanup() {
     var wrap = $('#cleanupList');
     if (!wrap) return;
@@ -842,6 +893,7 @@
         (coll.type === 'recent' && new Date(f.createdAt).getTime() > week) ||
         (coll.type === 'folder' && String(f.folder || '') === coll.value) ||
         (coll.type === 'tag' && (f.tags || []).some(function (t) { return String(t) === coll.value; })) ||
+        (coll.type === 'album' && (f.albums || []).indexOf(coll.value) >= 0) ||
         (coll.type === 'duplicates' && isDuplicate(f));
       return catOk && collOk && matchesQuery(f, q);
     }).map(function (f) { return { f: f, s: searchScore(f, q) }; });
@@ -1869,6 +1921,8 @@
         uploadFiles([new File([text], name, { type: 'text/plain' })]);
       } },
       { name: 'Öppna städassistenten', icon: 'sparkle', run: function () { renderCleanup(); openModal('cleanupModal'); } },
+      { name: 'Hantera album', icon: 'folder', run: function () { renderAlbumList(); openModal('albumsModal'); } },
+      { name: 'Lägg till i album', icon: 'folder', run: bulkAlbum },
       { name: 'Skapa delbar samlingslänk', icon: 'link', run: function () { createShareLink(state.selected.size ? selectedFiles() : state.files); } },
       { name: 'Förnya alla länkar', icon: 'undo', run: function () { state.selected.clear(); state.files.forEach(function (f) { state.selected.add(f.id); }); renewSelected(); } },
       { name: 'Växla ambient-ljud', icon: 'music', run: function () { toggleAmbient(); } },
@@ -2069,6 +2123,7 @@
       Store.checkCatbox().then(function () { boot(true); }).catch(function () { boot(true); });
       return;
     }
+    state.albums = Store.getAlbums();
     applyTheme(); applyWallpaper(); applyWallpaperRotation(); applyBrand(); renderProvider(); renderProjects(); renderTrash(); renderTagColors(); loadGitHubInfo();
     var ab = $('#ambientBtn'); if (ab) ab.classList.toggle('active', !!state.ambient);
     if (!state.autoRenewStarted) { state.autoRenewStarted = true; startAutoRenew(); }
@@ -2196,7 +2251,10 @@
         var tags = (f.tags || []).slice();
         if (tags.indexOf(value) < 0) tags.push(value);
         f.tags = tags;
-      } else { toast('Släpp på en mapp eller tagg'); return; }
+      } else if (type === 'album') {
+        f.albums = (f.albums || []).slice();
+        if (f.albums.indexOf(value) < 0) f.albums.push(value);
+      } else { toast('Släpp på en mapp, tagg eller album'); return; }
       Store.updateMeta(f).then(function () { renderFiles(); });
       toast(f.name + (type === 'folder' ? ' → ' + value : ' fick #' + value));
     });
@@ -2346,6 +2404,7 @@
         openModal('bulkRenameModal');
         return;
       }
+      if (a === 'album') { bulkAlbum(); return; }
       if (a === 'tags') {
         state.bulkTagIds = files.map(function (f) { return f.id; });
         var target = $('#tagTargetText');
@@ -2424,6 +2483,41 @@
     $('#loadMore') && $('#loadMore').addEventListener('click', function () {
       state.visibleLimit = (state.visibleLimit || 60) + 60;
       renderFiles();
+    });
+    $('#manageAlbumsBtn') && $('#manageAlbumsBtn').addEventListener('click', function () { renderAlbumList(); openModal('albumsModal'); });
+    $('#closeAlbums') && $('#closeAlbums').addEventListener('click', function () { closeModal('albumsModal'); renderCollections(); renderFiles(); });
+    $('#addAlbum') && $('#addAlbum').addEventListener('click', addAlbum);
+    $('#collectionList') && $('#collectionList').addEventListener('click', function (e) {
+      if (!e.target.closest('[data-new-album]')) return;
+      addAlbum();
+      renderAlbumList(); openModal('albumsModal');
+    });
+    $('#albumList') && $('#albumList').addEventListener('input', function (e) {
+      var el = e.target;
+      var id = el.dataset.albumName || el.dataset.albumColor || el.dataset.albumIcon;
+      if (!id) return;
+      var a = state.albums.find(function (x) { return x.id === id; });
+      if (!a) return;
+      if (el.dataset.albumName) a.name = el.value || a.name;
+      if (el.dataset.albumColor) a.color = el.value;
+      if (el.dataset.albumIcon) a.icon = el.value;
+      Store.saveAlbums(state.albums);
+      renderCollections();
+    });
+    $('#albumList') && $('#albumList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-album-del]'); if (!b) return;
+      if (!confirm('Ta bort albumet? Filerna påverkas inte.')) return;
+      var id = b.dataset.albumDel;
+      state.albums = state.albums.filter(function (a) { return a.id !== id; });
+      state.files.forEach(function (f) {
+        if ((f.albums || []).indexOf(id) >= 0) {
+          f.albums = f.albums.filter(function (x) { return x !== id; });
+          Store.updateMeta(f);
+        }
+      });
+      Store.saveAlbums(state.albums);
+      renderAlbumList(); renderCollections(); renderFiles();
+      toast('Album borttaget');
     });
     $('#saveShared') && $('#saveShared').addEventListener('click', saveSharedCollection);
     $('#qrCopy') && $('#qrCopy').addEventListener('click', function () {

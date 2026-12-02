@@ -394,7 +394,16 @@ code { font-family:var(--mono); font-size:.82em; color:var(--mint); background:r
 .collections { position:sticky; top:86px; padding:15px; border-radius:18px; background:var(--panel); border:1px solid var(--line); backdrop-filter:blur(18px); }
 .coll-title { display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.12em; color:var(--accent); margin:2px 4px 12px; }
 .coll-title .ic { width:15px; height:15px; }
-.coll-group { font-family:var(--mono); font-size:.6rem; color:var(--dim); text-transform:uppercase; letter-spacing:.1em; margin:14px 6px 6px; }
+.coll-group { display:flex; align-items:center; font-family:var(--mono); font-size:.6rem; color:var(--dim); text-transform:uppercase; letter-spacing:.1em; margin:14px 6px 6px; }
+.coll-add { margin-left:auto; width:20px; height:20px; border-radius:6px; border:1px solid var(--line); background:none; color:var(--accent); cursor:pointer; }
+.coll-add:hover { background:rgba(var(--accent-rgb),.12); }
+.album-list { display:grid; gap:8px; }
+.album-row { display:flex; align-items:center; gap:10px; padding:10px; border-radius:11px; border:1px solid var(--line); background:rgba(255,255,255,.03); }
+.album-row input[type=text] { flex:1; min-width:0; padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--text); font-family:var(--font); font-size:.84rem; }
+.album-row input[type=color] { width:30px; height:28px; border:none; background:none; cursor:pointer; }
+.album-row select { padding:6px; border-radius:8px; border:1px solid var(--line); background:#102019; color:var(--text); }
+.album-del { width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:none; color:var(--danger); cursor:pointer; }
+.album-del .ic { width:14px; height:14px; }
 .coll-item { width:100%; display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:11px; border:1px solid transparent; background:none; color:var(--muted); font-family:var(--font); font-size:.83rem; text-align:left; cursor:pointer; transition:.18s; }
 .coll-item:hover { background:rgba(var(--accent-rgb),.07); color:var(--text); }
 .coll-item.active { background:rgba(var(--accent-rgb),.12); border-color:var(--line-strong); color:var(--text); }

@@ -36,6 +36,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 🔗 Dela samling | Komprimerad länk i URL:en + QR-kod; mottagaren kan spara galleriet i sitt eget terrarium |
 | 📶 Offline-kö | Filer läggs i IndexedDB och laddas upp automatiskt när anslutningen återvänder |
 | ♿ Tillgänglighet | Skip-länk, fokusfälla i dialoger och paginering för stora samlingar |
+| 🗂️ Egna album | Skapa album med färg/ikon, tilldela filer via bulk eller drag-&-drop |
 
 ## 🚀 Kom igång
 

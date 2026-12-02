@@ -121,7 +121,13 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 19.0
+## 4. Nytt i 20.0
+
+- **Egna album** – skapa, färglägg och ikonmärk album i dialogen “Hantera album”; lägg till filer via markering eller drag-&-drop.
+
+## 4q. Tidigare versioner
+
+### Nytt i 19.0
 
 - **Offline-kö som överlever omstart** – filer sparas i IndexedDB och laddas upp automatiskt när du är online igen.
 - **Paginering** – “Visa fler filer” för samlingar över 60 filer.

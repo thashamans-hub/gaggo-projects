@@ -14,6 +14,7 @@
   var LS_TRASH = 'terrarium.trash.v1';
   var LS_RECENT = 'terrarium.recent.v1';
   var LS_PENDING_UPLOADS = 'terrarium.pending-uploads.v1';
+  var LS_ALBUMS = 'terrarium.albums.v1';
   var DB_NAME = 'terrarium-files';
   var STORE = 'files';
 
@@ -698,6 +699,10 @@
     putFileBlob: function (id, blob) { return idbPut(id, blob); },
     getFileBlob: function (id) { return idbGet(id); },
 
+    // Egna album (samlingslista med id/namn/färg/ikon).
+    getAlbums: function () { return readJSON(LS_ALBUMS, []); },
+    saveAlbums: function (list) { writeJSON(LS_ALBUMS, list); return list; },
+
     // Offline-uppladdningar sparas i IndexedDB + localStorage.
     getPendingUploads: function () { return readJSON(LS_PENDING_UPLOADS, []); },
     savePendingUploads: function (list) { writeJSON(LS_PENDING_UPLOADS, list); return list; },
@@ -732,7 +737,7 @@
           method: 'PATCH',
           url: String(c.url).replace(/\/$/, '') + '/rest/v1/vault_files?id=eq.' + encodeURIComponent(meta.id),
           headers: sbHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
-          body: JSON.stringify({ name: meta.name, starred: !!meta.starred, pinned: !!meta.pinned, tags: meta.tags || [], folder: meta.folder || null, note: meta.note || '' })
+          body: JSON.stringify({ name: meta.name, starred: !!meta.starred, pinned: !!meta.pinned, tags: meta.tags || [], folder: meta.folder || null, note: meta.note || '', albums: meta.albums || [] })
         }).catch(function (e) { console.warn('[Terrarium] Uppdatering misslyckades:', e.message); });
       }
       return Promise.resolve(true);
