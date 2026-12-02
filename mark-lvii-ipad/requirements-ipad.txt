@@ -1,0 +1,4 @@
+# Minimal dependencies for the iPad companion.
+# Prefer stdlib where possible. Add packages only if your runtime supports them.
+
+requests>=2.31.0; python_version>="3.9"

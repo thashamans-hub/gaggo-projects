@@ -1,0 +1,18 @@
+{
+  "assistant_name": "Mark-LVII iPad",
+  "user_name": "User",
+  "language": "sv",
+  "llm": {
+    "base_url": "https://api.openai.com/v1",
+    "api_key": "PUT_YOUR_API_KEY_HERE",
+    "model": "gpt-4.1-mini",
+    "temperature": 0.3,
+    "timeout_seconds": 60
+  },
+  "memory_file": "memory/memory.json",
+  "features": {
+    "voice": false,
+    "web_ui": false,
+    "background_tasks": false
+  }
+}

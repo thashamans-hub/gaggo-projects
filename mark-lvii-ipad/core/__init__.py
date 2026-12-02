@@ -1,0 +1,1 @@
+# Core package for Mark-LVII iPad Companion.
