@@ -12,12 +12,16 @@
   const canvasWrap = $("canvasWrap");
   const scanlines = $("scanlines");
   const recentList = $("recentList");
+  const fpsEl = $("fps");
 
   let estyjs = null;
   let paused = false;
   let soundOn = false;
   let drives = { A: null, B: null };
   const RECENT_KEY = "atari-st-recent-files";
+  const SETTINGS_KEY = "atari-st-settings-v2";
+  const pressedKeys = new Set();
+  const gpState = { up: false, down: false, left: false, right: false, fire: false };
 
   function setStatus(text, type) {
     statusEl.textContent = text;
@@ -34,8 +38,7 @@
   }
 
   function loadRecent() {
-    try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); }
-    catch { return []; }
+    try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch { return []; }
   }
 
   function saveRecent(name) {
@@ -62,6 +65,28 @@
       li.textContent = item.name;
       recentList.appendChild(li);
     }
+  }
+
+  function loadSettings() {
+    try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch { return {}; }
+  }
+  function saveSettings() {
+    const s = {
+      joystick: $("joystick").checked,
+      frameskip: $("frameskip").checked,
+      ram: $("ram").checked,
+      crt: $("crt").checked,
+      scale: $("scaleMode").value
+    };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  }
+  function applySettings() {
+    const s = loadSettings();
+    if (typeof s.joystick === "boolean") $("joystick").checked = s.joystick;
+    if (typeof s.frameskip === "boolean") $("frameskip").checked = s.frameskip;
+    if (typeof s.ram === "boolean") $("ram").checked = s.ram;
+    if (typeof s.crt === "boolean") $("crt").checked = s.crt;
+    if (typeof s.scale === "string") $("scaleMode").value = s.scale;
   }
 
   function loadFileToDrive(file, drive) {
@@ -130,12 +155,75 @@
     tick();
   }
 
+  function startFps() {
+    let frames = 0, last = performance.now();
+    const loop = (now) => {
+      frames++;
+      if (now - last >= 1000) {
+        fpsEl.textContent = `FPS: ${frames}`;
+        frames = 0; last = now;
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  function emitKey(type, keyDef) {
+    const def = keyMap[keyDef] || keyMap[keyDef.key] || keyDef;
+    const ev = new KeyboardEvent(type, { key: def.key, code: def.code, keyCode: def.keyCode, which: def.keyCode, bubbles: true, cancelable: true });
+    document.dispatchEvent(ev);
+  }
+  const keyMap = {
+    ArrowUp: { key: "ArrowUp", code: "ArrowUp", keyCode: 38 },
+    ArrowDown: { key: "ArrowDown", code: "ArrowDown", keyCode: 40 },
+    ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft", keyCode: 37 },
+    ArrowRight: { key: "ArrowRight", code: "ArrowRight", keyCode: 39 },
+    Control: { key: "Control", code: "ControlLeft", keyCode: 17 },
+    " ": { key: " ", code: "Space", keyCode: 32 }
+  };
+
+  function bindTouchControls() {
+    document.querySelectorAll("[data-k]").forEach((btn) => {
+      const k = btn.getAttribute("data-k");
+      const down = (e) => { e.preventDefault(); if (pressedKeys.has(k)) return; pressedKeys.add(k); emitKey("keydown", k); btn.classList.add("active"); };
+      const up = (e) => { e.preventDefault(); if (!pressedKeys.has(k)) return; pressedKeys.delete(k); emitKey("keyup", k); btn.classList.remove("active"); };
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointerleave", up);
+      btn.addEventListener("pointercancel", up);
+      btn.addEventListener("contextmenu", (e) => e.preventDefault());
+    });
+  }
+
+  function pollGamepad() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const gp = pads && pads[0];
+    const next = { up: false, down: false, left: false, right: false, fire: false };
+    if (gp) {
+      const axX = gp.axes[0] || 0;
+      const axY = gp.axes[1] || 0;
+      next.left = axX < -0.4 || !!(gp.buttons[14] && gp.buttons[14].pressed);
+      next.right = axX > 0.4 || !!(gp.buttons[15] && gp.buttons[15].pressed);
+      next.up = axY < -0.4 || !!(gp.buttons[12] && gp.buttons[12].pressed);
+      next.down = axY > 0.4 || !!(gp.buttons[13] && gp.buttons[13].pressed);
+      next.fire = !!(gp.buttons[0] && gp.buttons[0].pressed) || !!(gp.buttons[1] && gp.buttons[1].pressed);
+    }
+    const map = [["up","ArrowUp"],["down","ArrowDown"],["left","ArrowLeft"],["right","ArrowRight"],["fire","Control"]];
+    for (const [flag, key] of map) {
+      if (next[flag] !== gpState[flag]) {
+        emitKey(next[flag] ? "keydown" : "keyup", key);
+        gpState[flag] = next[flag];
+      }
+    }
+    requestAnimationFrame(pollGamepad);
+  }
+
   function wireEvents() {
     fileA.addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; loadFileToDrive(f, "A"); e.target.value = ""; });
     fileB.addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; loadFileToDrive(f, "B"); e.target.value = ""; });
 
-    $("clearA").addEventListener("click", () => { drives.A = null; updateDriveStatus(); setStatus("Drive A rensad (UI). Ladda ny disk eller reset.", "ok"); });
-    $("clearB").addEventListener("click", () => { drives.B = null; updateDriveStatus(); setStatus("Drive B rensad (UI). Ladda ny disk eller reset.", "ok"); });
+    $("clearA").addEventListener("click", () => { drives.A = null; updateDriveStatus(); setStatus("Drive A rensad (UI).", "ok"); });
+    $("clearB").addEventListener("click", () => { drives.B = null; updateDriveStatus(); setStatus("Drive B rensad (UI).", "ok"); });
 
     dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
     dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
@@ -144,9 +232,7 @@
       const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (f) loadFileToDrive(f, "A");
     });
-
-    // Allow drop anywhere on canvas shell
-    $("canvasShell").addEventListener("dragover", (e) => { e.preventDefault(); });
+    $("canvasShell").addEventListener("dragover", (e) => e.preventDefault());
     $("canvasShell").addEventListener("drop", (e) => {
       e.preventDefault();
       const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
@@ -175,19 +261,20 @@
     $("btnScreenshot2").addEventListener("click", downloadScreenshot);
 
     $("btnLoadState").addEventListener("click", () => $("loadStateInput").click());
-    $("loadStateInput").addEventListener("change", (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (f) loadFileToDrive(f, "A");
-      e.target.value = "";
-    });
+    $("loadStateInput").addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; if (f) loadFileToDrive(f, "A"); e.target.value = ""; });
 
-    $("joystick").addEventListener("change", (e) => estyjs.setJoystick(e.target.checked));
-    $("frameskip").addEventListener("change", (e) => estyjs.setFrameskip(e.target.checked));
-    $("ram").addEventListener("change", (e) => { try { estyjs.setMemory(e.target.checked); setStatus(e.target.checked ? "1 MB RAM." : "512 KB RAM.", "ok"); } catch (err) { console.error(err); } });
-    $("crt").addEventListener("change", (e) => scanlines.classList.toggle("on", e.target.checked));
-    $("scaleMode").addEventListener("change", (e) => applyScale(e.target.value));
+    $("joystick").addEventListener("change", (e) => { estyjs.setJoystick(e.target.checked); saveSettings(); });
+    $("frameskip").addEventListener("change", (e) => { estyjs.setFrameskip(e.target.checked); saveSettings(); });
+    $("ram").addEventListener("change", (e) => { try { estyjs.setMemory(e.target.checked); setStatus(e.target.checked ? "1 MB RAM." : "512 KB RAM.", "ok"); saveSettings(); } catch (err) { console.error(err); } });
+    $("crt").addEventListener("change", (e) => { scanlines.classList.toggle("on", e.target.checked); saveSettings(); });
+    $("scaleMode").addEventListener("change", (e) => { applyScale(e.target.value); saveSettings(); });
 
     $("clearRecent").addEventListener("click", () => { localStorage.removeItem(RECENT_KEY); renderRecent(); });
+
+    const about = $("aboutModal");
+    $("btnAbout").addEventListener("click", () => { about.hidden = false; });
+    $("closeAbout").addEventListener("click", () => { about.hidden = true; });
+    about.addEventListener("click", (e) => { if (e.target === about) about.hidden = true; });
 
     document.addEventListener("keydown", (e) => {
       const tag = (e.target && e.target.tagName || "").toLowerCase();
@@ -198,12 +285,20 @@
     });
   }
 
+  function registerSW() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  }
+
   function init() {
     try {
+      applySettings();
       estyjs = window.EstyJs ? window.EstyJs("EstyJsOutput") : null;
       if (!estyjs) { setStatus("Kunde inte initiera EstyJs.", "err"); return; }
       window.estyjs = estyjs;
       wireEvents();
+      bindTouchControls();
       renderRecent();
       updateDriveStatus();
       scanlines.classList.toggle("on", $("crt").checked);
@@ -211,6 +306,9 @@
       try { estyjs.setJoystick($("joystick").checked); } catch {}
       try { estyjs.setFrameskip($("frameskip").checked); } catch {}
       pollRom();
+      startFps();
+      pollGamepad();
+      registerSW();
       setStatus("Redo. Dra in en .st/.msa/.zip i Drive A och kör.", "ok");
     } catch (err) {
       console.error(err);

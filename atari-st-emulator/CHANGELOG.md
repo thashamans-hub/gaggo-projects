@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.2.0 — Pro Workstation
+
+### Added
+- Realtids FPS-räknare i statusfältet.
+- Inställningspersistens (`localStorage`) för joystick, frameskip, RAM, CRT och skalning.
+- Touch-kontroller (D-pad + FIRE/SPACE) för mobil/surfplatta.
+- Grundläggande Gamepad API-stöd (vänster spak/D-pad + A/B för fire).
+- Om-modal med versionsinfo och genvägar.
+- PWA-light: `manifest.webmanifest`, `icon.svg`, `sw.js` för app-shell caching.
+- Ny MEGA_PLAN v2-analys och backlog.
+
+### Changed
+- UI-polish: versionsbadge, touch-layout, modal-styling.
+- README/REQUIREMENTS uppdaterade för v1.2.
+
 ## v1.1.0 — Pro Upgrade
 
 ### Added
@@ -20,9 +35,6 @@
 - `setFrameskip`/`setFrameSkip` mismatch i EstyJS-wrapper.
 - jQuery-beroende i `keyboard.js` ersatt med vanilla JS.
 - Svart skärm p.g.a. inkompatibel 512KB EmuTOS-mappning: bytte till 192KB EmuTOS och dynamisk ROM-mask.
-
-### Changed
-- README omskriven med pro-funktioner, felsökning och krav.
 
 ## v1.0.0 — Initial
 - Första webbaserade EstyJS-wrappern med Drive A/B, drag/drop, reset/paus/ljud/fullscreen.

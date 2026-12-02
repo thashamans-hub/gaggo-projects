@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#09090f">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Atari ST Emulator Pro</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,7 +24,8 @@
       </div>
       <div class="topbar-right">
         <div class="pill" id="romPill">ROM: laddar…</div>
-        <div class="pill pill-accent">EmuTOS 192K</div>
+        <div class="pill pill-accent">v1.2 PRO</div>
+        <button id="btnAbout" class="ghost small" type="button">Om</button>
       </div>
     </header>
 
@@ -52,7 +56,20 @@
           </div>
           <div class="status-right">
             <span id="driveStatus">A: tom | B: tom</span>
-            <span id="fps"></span>
+            <span id="fps">FPS: --</span>
+          </div>
+        </div>
+
+        <div class="touch-controls" id="touchControls" aria-label="Touch-kontroller">
+          <div class="dpad">
+            <button class="tc tc-up" data-k="ArrowUp">▲</button>
+            <button class="tc tc-left" data-k="ArrowLeft">◀</button>
+            <button class="tc tc-right" data-k="ArrowRight">▶</button>
+            <button class="tc tc-down" data-k="ArrowDown">▼</button>
+          </div>
+          <div class="fire-wrap">
+            <button class="tc tc-fire" data-k="Control">FIRE</button>
+            <button class="tc tc-fire secondary" data-k=" ">SPACE</button>
           </div>
         </div>
       </section>
@@ -138,6 +155,23 @@
       <span>Byggd på <a href="https://github.com/dmcoles/EstyJs" target="_blank" rel="noreferrer">EstyJS</a> (GPL-2.0) · EmuTOS.</span>
       <span>Inga kommersiella ROM:ar/spel medföljer. Använd egna lagliga images.</span>
     </footer>
+  </div>
+
+  <div class="modal" id="aboutModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Om Atari ST Emulator Pro</h2>
+        <button id="closeAbout" class="ghost small" type="button">Stäng</button>
+      </div>
+      <p>En proffsig webbaserad Atari ST-emulator byggd på <strong>EstyJS</strong> och <strong>EmuTOS 192K</strong>.</p>
+      <ul class="about-list">
+        <li><strong>v1.2 PRO</strong> — FPS, touch/gamepad, inställningspersistens, PWA-shell.</li>
+        <li>Inga kommersiella ROM:ar eller spel medföljer.</li>
+        <li>Använd endast lagliga diskimages du äger.</li>
+        <li>Genvägar: <kbd>Alt+P</kbd> paus, <kbd>Alt+R</kbd> reset, <kbd>Alt+S</kbd> skärmdump.</li>
+      </ul>
+      <p class="muted">EstyJS är GPL-2.0. EmuTOS är fri programvara.</p>
+    </div>
   </div>
 
   <script src="estyJS.js"></script>

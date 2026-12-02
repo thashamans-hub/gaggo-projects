@@ -1,20 +1,30 @@
 # Atari ST Emulator Pro
 
 En proffsig, webbaserad Atari ST-emulator byggd på [EstyJS](https://github.com/dmcoles/EstyJs) med **EmuTOS 192K**.  
-Kör dina egna **lagliga** Atari ST-diskimages direkt i webbläsaren.
+Kör dina egna **lagliga** Atari ST-diskimages direkt i webbläsaren — med modern UI, touch/gamepad och PWA-shell.
 
-![Atari ST Emulator Pro](https://img.shields.io/badge/Atari%20ST-Emulator%20Pro-7c8cff?style=for-the-badge) ![License](https://img.shields.io/badge/Core-GPL--2.0-41e2ba?style=for-the-badge) ![ROM](https://img.shields.io/badge/TOS-EmuTOS%20192K-9aa0b5?style=for-the-badge)
+![Atari ST Emulator Pro](https://img.shields.io/badge/Atari%20ST-Emulator%20Pro-7c8cff?style=for-the-badge) ![Version](https://img.shields.io/badge/Version-1.2-41e2ba?style=for-the-badge) ![License](https://img.shields.io/badge/Core-GPL--2.0-9aa0b5?style=for-the-badge)
 
 ## Funktioner
 
-- **Emulator:** EstyJS-kärna med EmuTOS 192K (fri TOS).
-- **Diskhantering:** Drive A/B, drag & drop överallt, `.st`, `.msa`, `.zip`.
-- **Snapshots:** Ladda `.sts` snapshots.
-- **Kontroller:** Reset, Paus/Fortsätt, Ljud på/av, Helskärm, Skärmdump (PNG).
-- **Display:** CRT-scanlines toggle, skalningslägen (Anpassa / 1:1 / Bred).
-- **QoL:** ROM-statusindikator, drive-status, senaste filer (lokal metadata), rensa drive-UI.
-- **Genvägar:** `Alt+P` pausa, `Alt+R` reset, `Alt+S` skärmdump.
-- **Säkerhet/juridik:** Inga kommersiella ROM:ar eller spel medföljer.
+### Emulator & Media
+- **EstyJS-kärna** + **EmuTOS 192K** (fri TOS).
+- **Drive A/B**, drag & drop överallt, stöd för `.st`, `.msa`, `.zip`.
+- **Snapshot-laddning** (`.sts`).
+
+### Pro-kontroller
+- Reset, Paus/Fortsätt, Ljud på/av, Helskärm, Skärmdump (PNG).
+- CRT-scanlines, skalning (Anpassa / 1:1 / Bred).
+- Joystick, Frameskip, 1MB/512KB RAM.
+- Genvägar: `Alt+P` pausa, `Alt+R` reset, `Alt+S` skärmdump.
+
+### V2 Workstation
+- **FPS-räknare** i realtid.
+- **Inställningspersistens** (localStorage).
+- **Touch-kontroller** (D-pad + FIRE/SPACE) på mobil/surfplatta.
+- **Gamepad API** (grundläggande D-pad/axlar + A/B).
+- **PWA-light**: manifest, ikon, service worker för app-shell caching.
+- **Om-modal** med versionsinfo.
 
 ## Snabbstart
 
@@ -39,12 +49,12 @@ npx serve .
 3. Klicka i emulatorn för tangentbordsfokus.
 4. Använd **Reset** om spelet inte bootar direkt.
 
-### Tangentbord / Joystick
+### Kontroller
 
-- **Pilar:** rörelse
-- **Ctrl:** fire/knapp (när joystick är aktiverad)
-- **Enter/Space:** ofta start/bekräfta i spel
-- **Alt+P / Alt+R / Alt+S:** appgenvägar
+- **Tangentbord:** Pilar = rörelse, `Ctrl` = fire, `Enter/Space` = vanlig start/bekräfta
+- **Touch:** D-pad + FIRE/SPACE visas på touch-enheter
+- **Gamepad:** Vänster spak/D-pad + A/B (grundläggande)
+- **Appgenvägar:** `Alt+P`, `Alt+R`, `Alt+S`
 
 ## Projektstruktur
 
@@ -52,7 +62,10 @@ npx serve .
 atari-st-emulator/
 ├── index.html          # Pro UI
 ├── style.css           # Styling
-├── app.js              # UI-logik & emulatorintegration
+├── app.js              # UI-logik, inställningar, touch/gamepad
+├── sw.js               # Service worker (app-shell)
+├── manifest.webmanifest
+├── icon.svg
 ├── estyJS.js           # EstyJS core
 ├── processor.js        # 68000 CPU
 ├── memory.js           # Minne + ROM-mappning
@@ -71,11 +84,12 @@ atari-st-emulator/
 
 ## Felsökning
 
-- **Svart skärm:** vänta på ROM-laddning, kontrollera att du kör via HTTP-server, testa Reset.
-- **Grafikfel/streck:** prova annan diskimage-version; vissa cracks är mer kompatibla än andra i EstyJS.
+- **Svart skärm:** vänta på ROM-laddning, kontrollera HTTP-server, testa Reset.
+- **Grafikfel/streck:** prova annan diskimage-version; kompatibilitet varierar i EstyJs.
 - **Inget ljud:** klicka “Ljud på” (webbläsare kräver användargest).
 - **Tangentbord svarar inte:** klicka i canvas för fokus.
-- **`.stx` fungerar dåligt:** EstyJs har bäst stöd för `.st/.msa`.
+- **`.stx` fungerar dåligt:** bäst stöd för `.st/.msa`.
+- **Touch visas inte:** visas på touch-enheter/smala skärmar; på desktop kan du minska fönstret.
 
 ## Juridik
 
