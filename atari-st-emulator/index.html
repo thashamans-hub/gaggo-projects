@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#09090f">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>Atari ST Emulator Pro</title>
+  <title>Retro Emulator Hub Pro</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -15,25 +15,33 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <div class="logo">ST</div>
+        <div class="logo">RH</div>
         <div>
-          <p class="eyebrow">RETRO WORKSTATION</p>
-          <h1>Atari ST Emulator <span class="pro">PRO</span></h1>
-          <p class="subtitle">Kör lagliga Atari ST-diskimages i webbläsaren. Byggd på EstyJS + EmuTOS, med moderna kontrollverktyg.</p>
+          <p class="eyebrow">MULTI-SYSTEM RETRO WORKSTATION</p>
+          <h1>Retro Emulator Hub <span class="pro">PRO</span></h1>
+          <p class="subtitle">Flera emulatorer i en proffsig app. Kör dina egna lagliga ROM:ar/diskimages i webbläsaren.</p>
         </div>
       </div>
       <div class="topbar-right">
         <div class="pill" id="romPill">ROM: laddar…</div>
-        <div class="pill pill-accent">v1.2 PRO</div>
+        <div class="pill pill-accent">v2.0 HUB</div>
         <button id="btnAbout" class="ghost small" type="button">Om</button>
       </div>
     </header>
 
+    <nav class="system-nav" aria-label="System">
+      <button class="sys-tab active" data-system="atari"><span class="sys-dot"></span>Atari ST</button>
+      <button class="sys-tab" data-system="nes"><span class="sys-dot"></span>NES</button>
+      <button class="sys-tab" data-system="chip8"><span class="sys-dot"></span>CHIP-8</button>
+    </nav>
+
+    <!-- ATARI ST -->
+    <section class="system-panel active" id="panel-atari" data-system="atari">
     <main class="layout">
       <section class="screen-panel panel">
         <div class="panel-head">
           <div>
-            <h2>Display</h2>
+            <h2>Atari ST Display</h2>
             <p class="muted">Klicka i skärmen för tangentbordsfokus. Joystick: pilar + Ctrl.</p>
           </div>
           <div class="screen-actions">
@@ -78,35 +86,10 @@
         <div class="panel card">
           <h2>Disk &amp; Media</h2>
           <p class="help">Dra in din egen lagliga diskimage. Inga kommersiella spel inkluderas.</p>
-
-          <label class="field">
-            <span>Drive A</span>
-            <div class="field-row">
-              <input type="file" id="fileA" accept=".st,.msa,.zip,.sts">
-              <button id="clearA" class="ghost small" type="button">Rensa</button>
-            </div>
-          </label>
-
-          <label class="field">
-            <span>Drive B</span>
-            <div class="field-row">
-              <input type="file" id="fileB" accept=".st,.msa,.zip,.sts">
-              <button id="clearB" class="ghost small" type="button">Rensa</button>
-            </div>
-          </label>
-
-          <div id="dropZone" class="drop-zone" tabindex="0">
-            <strong>Dra och släpp diskimage här</strong>
-            <span>.st .msa .zip .sts → laddas i Drive A</span>
-          </div>
-
-          <div class="recent">
-            <div class="recent-head">
-              <span>Senaste filer</span>
-              <button id="clearRecent" class="link-btn" type="button">Rensa lista</button>
-            </div>
-            <ul id="recentList" class="recent-list"></ul>
-          </div>
+          <label class="field"><span>Drive A</span><div class="field-row"><input type="file" id="fileA" accept=".st,.msa,.zip,.sts"><button id="clearA" class="ghost small" type="button">Rensa</button></div></label>
+          <label class="field"><span>Drive B</span><div class="field-row"><input type="file" id="fileB" accept=".st,.msa,.zip,.sts"><button id="clearB" class="ghost small" type="button">Rensa</button></div></label>
+          <div id="dropZone" class="drop-zone" tabindex="0"><strong>Dra och släpp diskimage här</strong><span>.st .msa .zip .sts → laddas i Drive A</span></div>
+          <div class="recent"><div class="recent-head"><span>Senaste filer</span><button id="clearRecent" class="link-btn" type="button">Rensa lista</button></div><ul id="recentList" class="recent-list"></ul></div>
         </div>
 
         <div class="panel card">
@@ -125,14 +108,7 @@
             <label><input type="checkbox" id="ram" checked> 1 MB RAM</label>
             <label><input type="checkbox" id="crt" checked> CRT-scanlines</label>
           </div>
-          <div class="field compact">
-            <span>Skalning</span>
-            <select id="scaleMode">
-              <option value="fit">Anpassa</option>
-              <option value="actual">1:1</option>
-              <option value="wide">Bred</option>
-            </select>
-          </div>
+          <div class="field compact"><span>Skalning</span><select id="scaleMode"><option value="fit">Anpassa</option><option value="actual">1:1</option><option value="wide">Bred</option></select></div>
         </div>
 
         <div class="panel card">
@@ -146,31 +122,93 @@
             <div><kbd>Alt+R</kbd><span>Reset (app)</span></div>
             <div><kbd>Alt+S</kbd><span>Skärmdump</span></div>
           </div>
-          <p class="help small-note">Appgenvägar fungerar när fokus inte är i ett textfält.</p>
         </div>
       </aside>
     </main>
+    </section>
+
+    <!-- NES -->
+    <section class="system-panel" id="panel-nes" data-system="nes">
+      <main class="layout">
+        <section class="screen-panel panel">
+          <div class="panel-head">
+            <div><h2>NES Display</h2><p class="muted">Ladda en .nes ROM. Tangenter: Pilar, Z=A, X=B, Enter=Start, Shift=Select.</p></div>
+            <div class="screen-actions"><button id="nesFullscreen" class="ghost" type="button">Helskärm</button></div>
+          </div>
+          <div class="canvas-shell"><div class="canvas-wrap"><canvas id="nesCanvas" width="256" height="240"></canvas></div></div>
+          <div class="status-row"><div class="status-left"><span class="dot ok" id="nesDot"></span><span id="nesStatus">Redo. Ladda en .nes ROM.</span></div><div class="status-right"><span id="nesFps">FPS: --</span></div></div>
+        </section>
+        <aside class="controls-panel">
+          <div class="panel card">
+            <h2>NES ROM</h2>
+            <p class="help">Ladda din egen lagliga NES-ROM (.nes).</p>
+            <label class="field"><span>ROM-fil</span><input type="file" id="nesFile" accept=".nes"></label>
+            <div id="nesDrop" class="drop-zone" tabindex="0"><strong>Dra och släpp .nes här</strong><span>eller använd filväljaren</span></div>
+            <div class="buttons"><button id="nesReset" type="button">Reset</button><button id="nesPause" type="button">Pausa</button></div>
+          </div>
+          <div class="panel card">
+            <h2>NES Kontroller</h2>
+            <div class="kbd-grid">
+              <div><kbd>↑↓←→</kbd><span>D-Pad</span></div>
+              <div><kbd>Z</kbd><span>A</span></div>
+              <div><kbd>X</kbd><span>B</span></div>
+              <div><kbd>Enter</kbd><span>Start</span></div>
+              <div><kbd>Shift</kbd><span>Select</span></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <!-- CHIP-8 -->
+    <section class="system-panel" id="panel-chip8" data-system="chip8">
+      <main class="layout">
+        <section class="screen-panel panel">
+          <div class="panel-head">
+            <div><h2>CHIP-8 Display</h2><p class="muted">Ladda ett CHIP-8-program (.ch8). Tangentbord mappas till CHIP-8 hex keypad.</p></div>
+            <div class="screen-actions"><button id="chip8Fullscreen" class="ghost" type="button">Helskärm</button></div>
+          </div>
+          <div class="canvas-shell"><div class="canvas-wrap"><canvas id="chip8Canvas" width="64" height="32"></canvas></div></div>
+          <div class="status-row"><div class="status-left"><span class="dot ok" id="chip8Dot"></span><span id="chip8Status">Redo. Ladda ett .ch8-program.</span></div><div class="status-right"><span id="chip8Hz">700 Hz</span></div></div>
+        </section>
+        <aside class="controls-panel">
+          <div class="panel card">
+            <h2>CHIP-8 Program</h2>
+            <p class="help">Ladda ditt eget CHIP-8-program (.ch8/.c8).</p>
+            <label class="field"><span>Programfil</span><input type="file" id="chip8File" accept=".ch8,.c8,.rom"></label>
+            <div id="chip8Drop" class="drop-zone" tabindex="0"><strong>Dra och släpp .ch8 här</strong><span>eller använd filväljaren</span></div>
+            <div class="buttons"><button id="chip8Reset" type="button">Reset</button><button id="chip8Pause" type="button">Pausa</button></div>
+          </div>
+          <div class="panel card">
+            <h2>CHIP-8 Keypad</h2>
+            <p class="help small-note">PC-tangenter mappas: 1-4/Q-R/A-F/Z-V → CHIP-8 0-F.</p>
+            <div class="kbd-grid">
+              <div><kbd>1 2 3 4</kbd><span>1 2 3 C</span></div>
+              <div><kbd>Q W E R</kbd><span>4 5 6 D</span></div>
+              <div><kbd>A S D F</kbd><span>7 8 9 E</span></div>
+              <div><kbd>Z X C V</kbd><span>A 0 B F</span></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </section>
 
     <footer class="footer">
-      <span>Byggd på <a href="https://github.com/dmcoles/EstyJs" target="_blank" rel="noreferrer">EstyJS</a> (GPL-2.0) · EmuTOS.</span>
-      <span>Inga kommersiella ROM:ar/spel medföljer. Använd egna lagliga images.</span>
+      <span>Atari ST: <a href="https://github.com/dmcoles/EstyJs" target="_blank" rel="noreferrer">EstyJS</a> (GPL-2.0) · NES: jsnes (Apache-2.0) · CHIP-8: inbyggd</span>
+      <span>Inga kommersiella ROM:ar/spel medföljer. Använd egna lagliga filer.</span>
     </footer>
   </div>
 
   <div class="modal" id="aboutModal" hidden>
     <div class="modal-card">
-      <div class="modal-head">
-        <h2>Om Atari ST Emulator Pro</h2>
-        <button id="closeAbout" class="ghost small" type="button">Stäng</button>
-      </div>
-      <p>En proffsig webbaserad Atari ST-emulator byggd på <strong>EstyJS</strong> och <strong>EmuTOS 192K</strong>.</p>
+      <div class="modal-head"><h2>Om Retro Emulator Hub Pro</h2><button id="closeAbout" class="ghost small" type="button">Stäng</button></div>
+      <p>En multi-emulator webapp med <strong>Atari ST</strong> (EstyJS + EmuTOS), <strong>NES</strong> (jsnes) och <strong>CHIP-8</strong> (inbyggd).</p>
       <ul class="about-list">
-        <li><strong>v1.2 PRO</strong> — FPS, touch/gamepad, inställningspersistens, PWA-shell.</li>
+        <li><strong>v2.0 HUB</strong> — flera emulatorer, FPS, touch/gamepad, persistens, PWA-shell.</li>
         <li>Inga kommersiella ROM:ar eller spel medföljer.</li>
-        <li>Använd endast lagliga diskimages du äger.</li>
-        <li>Genvägar: <kbd>Alt+P</kbd> paus, <kbd>Alt+R</kbd> reset, <kbd>Alt+S</kbd> skärmdump.</li>
+        <li>Använd endast lagliga filer du äger.</li>
       </ul>
-      <p class="muted">EstyJS är GPL-2.0. EmuTOS är fri programvara.</p>
+      <p class="muted">Kontrollera respektive emulators licens i README.</p>
     </div>
   </div>
 
@@ -188,6 +226,8 @@
   <script src="files.js"></script>
   <script src="js-unzip.js"></script>
   <script src="rawinflate.js"></script>
+  <script src="jsnes.min.js"></script>
+  <script src="chip8.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

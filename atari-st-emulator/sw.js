@@ -1,9 +1,9 @@
-const CACHE = 'atari-st-pro-v2';
+const CACHE = 'retro-hub-v2';
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './icon.svg', './manifest.webmanifest',
   './estyJS.js','./processor.js','./keyboard.js','./mfp.js','./fdc.js','./io.js','./bug.js',
   './display.js','./memory.js','./snapshot.js','./sound.js','./files.js','./js-unzip.js','./rawinflate.js',
-  './emutos.img'
+  './emutos.img','./jsnes.min.js','./chip8.js'
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

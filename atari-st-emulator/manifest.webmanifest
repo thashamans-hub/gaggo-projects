@@ -1,7 +1,7 @@
 {
-  "name": "Atari ST Emulator Pro",
-  "short_name": "Atari ST Pro",
-  "description": "Webbaserad Atari ST-emulator med EstyJS och EmuTOS.",
+  "name": "Retro Emulator Hub Pro",
+  "short_name": "Retro Hub",
+  "description": "Multi-emulator hub: Atari ST, NES, CHIP-8 i webbläsaren.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#09090f",

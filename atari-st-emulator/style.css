@@ -144,3 +144,15 @@ kbd { display: inline-block; padding: 3px 7px; border-radius: 6px; background: r
 .about-list { margin: 0 0 14px; padding-left: 20px; color: var(--muted); line-height: 1.7; }
 .about-list strong { color: var(--text); }
 .modal-card kbd { font-size: .72rem; }
+
+/* Hub V2 */
+.system-nav { display:flex; gap:10px; margin: 0 0 20px; flex-wrap:wrap; }
+.sys-tab { background: rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); color: var(--muted); padding:10px 16px; border-radius: 12px; font-weight:650; cursor:pointer; display:flex; align-items:center; gap:8px; }
+.sys-tab:hover { color: var(--text); background: rgba(255,255,255,.07); }
+.sys-tab.active { color:#09090f; background: linear-gradient(135deg,var(--accent),#a78bfa); border-color: transparent; }
+.sys-tab .sys-dot { width:8px; height:8px; border-radius:50%; background: currentColor; opacity:.7; }
+.system-panel { display:none; }
+.system-panel.active { display:block; }
+#nesCanvas { width:100%; height:auto; max-width:768px; image-rendering: pixelated; image-rendering: crisp-edges; background:#000; display:block; }
+#chip8Canvas { width:100%; height:auto; max-width:768px; image-rendering: pixelated; image-rendering: crisp-edges; background:#000; display:block; aspect-ratio: 2/1; }
+.panel-head h2 { margin:0; }

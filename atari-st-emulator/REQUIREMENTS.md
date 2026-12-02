@@ -1,44 +1,43 @@
-# Requirements — Atari ST Emulator Pro
+# Requirements — Retro Emulator Hub Pro
 
 ## Runtime
 
 - **Webbläsare:** Modern Chromium/Edge/Chrome/Firefox (senaste version rekommenderas).
-- **Lokal HTTP-server:** Krävs (ROM laddas via XHR; `file://` fungerar inte).
+- **Lokal HTTP-server:** Krävs (ROM/asset-laddning via XHR/fetch; `file://` fungerar inte).
 - **JavaScript:** Aktiverat.
-- **Ljud:** Kräver användargest i många webbläsare (klicka “Ljud på”).
+- **Ljud:** Atari ST-ljud kräver användargest (klicka “Ljud på”).
 
 ## System
 
-- **OS:** Windows/macOS/Linux (valfritt som kan köra en modern webbläsare).
-- **RAM:** 2 GB+ rekommenderat.
-- **CPU:** Vilken modern dual-core som helst räcker för normal körning.
-- **Valfritt:** Gamepad (Gamepad API) eller touch-skärm för on-screen kontroller.
+- **OS:** Windows/macOS/Linux.
+- **RAM:** 4 GB+ rekommenderat.
+- **CPU:** Modern dual-core eller bättre.
+- **Valfritt:** Gamepad (Gamepad API), touch-skärm.
 
-## För lokal körning
+## Kör lokalt
 
-Välj ett av alternativen:
+```bash
+cd atari-st-emulator
+python -m http.server 8000
+# öppna http://localhost:8000
+```
 
-- **Python 3**: `python -m http.server 8000`
-- **Node.js** (valfritt): `npx serve .`
+Alternativ: `npx serve .`
 
-## Projektberoenden
+## Inkluderade emulatorer
 
-- **EstyJS** (incheckad i repo) — Atari ST-emulatorkärna, GPL-2.0.
-- **EmuTOS 192K** (`emutos.img`) — fri TOS-ersättning.
-- Inga externa npm-paket krävs för att köra appen.
+| System | Kärna | Format | Licens/anteckning |
+|---|---|---|---|
+| Atari ST | EstyJS + EmuTOS 192K | .st, .msa, .zip, .sts | EstyJS GPL-2.0 |
+| NES | jsnes | .nes | jsnes Apache-2.0 |
+| CHIP-8 | Inbyggd (denna app) | .ch8, .c8, .rom | Inbyggd |
 
 ## PWA / Offline
 
-- Appen inkluderar `manifest.webmanifest` och `sw.js` för app-shell caching.
-- Service worker cachar statiska appfiler; användarfiler/diskimages cachas inte som bibliotek.
-- För bästa resultat: kör via localhost/HTTPS.
-
-## Filformat som stöds
-
-- Diskimages: `.st`, `.msa`, `.zip`
-- Snapshots: `.sts` (laddning)
+- `manifest.webmanifest` + `sw.js` cachar app-shell (statiska filer).
+- Användarfiler/ROM:ar cachas inte som bibliotek.
 
 ## Säkerhet & juridik
 
 - Inga kommersiella ROM:ar eller spel distribueras.
-- Användaren ansvarar för att endast använda lagliga diskimages.
+- Använd endast lagliga filer du äger.

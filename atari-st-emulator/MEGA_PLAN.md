@@ -1,32 +1,28 @@
-# MEGA PLAN — Atari ST Emulator Pro
+# MEGA PLAN — Retro Emulator Hub Pro
 
-## V2 — Next Level (denna iteration)
+## V2.0 HUB — Multi-emulator (denna iteration)
 
 ### Analys
-**Nuläge efter v1.1:** Pro-UI, diskhantering, skärmdump, snapshot-load, CRT/skalning, ROM-status, docs/release på plats.  
-**Gap som kvarstår:** ingen verklig FPS/telemetri, inga touch/gamepad-kontroller, inga persistenta inställningar, ingen PWA-känsla, ingen snabb “om”-panel, ingen ljudvolym/UX-polish, ingen onboarding-hjälp utöver tips.
-
-### Mål
-Göra appen mer “pro workstation”: mer information, bättre kontroll på alla enheter, persistens, och polerad produktkänsla.
+**Utgångspunkt:** Atari ST Emulator Pro v1.2 var stabil med bra UX, men var en single-system app.  
+**Mål:** Gör klart produkten som en multi-emulator hub med flera fungerande emulatorer, gemensam pro-UX och tydlig dokumentation.
 
 ### Plan & status
-- [x] **Telemetri:** Real-tids FPS-mätare + frame-time sampling i UI.
-- [x] **Persistens:** Spara inställningar (CRT, skalning, frameskip, joystick, RAM, volym/mute) i `localStorage`.
-- [x] **Ljud-UX:** Volymkontroll + mute-status tydligare; påminnelse om användargest.
-- [x] **Touch/Gamepad:** On-screen touchkontroller (D-pad + Fire) för mobil/surfplatta; Gamepad API polling (grundläggande).
-- [x] **Produktpolish:** Om-panel/modal, snabbknappar, förbättrad statusbar, tomtillstånd, version badge.
-- [x] **PWA-light:** `manifest.webmanifest` + ikon (SVG) + theme-color; offline service worker för app-shell (ej ROM/cache av användarfiler).
-- [x] **Docs/Release:** README, REQUIREMENTS, CHANGELOG uppdaterade; ny zip på skrivbordet.
+- [x] **Hub-arkitektur:** Systemflikar (Atari ST / NES / CHIP-8), panelväxling, gemensam branding.
+- [x] **Atari ST:** Behållen full funktionalitet (disk A/B, snapshots, CRT, skalning, touch/gamepad, persistens).
+- [x] **NES:** jsnes-integration, ROM-laddning (.nes), drag/drop, reset/paus/fullscreen, FPS, tangentbordsmapping.
+- [x] **CHIP-8:** Inbyggd CHIP-8-emulator, .ch8-laddning, drag/drop, reset/paus/fullscreen, hex-keypad mapping.
+- [x] **Input-isolering:** Atari ST-tangentbord fångar inte input när annan panel är aktiv.
+- [x] **PWA/manifest/SW:** Uppdaterad hub-branding och cachelista.
+- [x] **Docs/Release:** README, REQUIREMENTS, CHANGELOG uppdaterade; zip på skrivbordet uppdaterad.
 
-### V1 (tidigare)
-- [x] Pro UI, drag/drop, Drive A/B, Reset/Paus/Ljud/Helskärm
-- [x] Skärmdump, snapshot-load, senaste filer
-- [x] CRT/skalning, ROM-status, Alt-genvägar
+### V1.x (tidigare)
+- [x] Atari ST Pro UI, drag/drop, A/B, skärmdump, snapshot-load, CRT/skalning
+- [x] FPS, inställningspersistens, touch/gamepad, PWA-light
 - [x] 192KB EmuTOS, ROM-mask, init/jQuery-fixar
-- [x] Docs + zip + GitHub
 
-### Backlog (nästa)
-- Riktig save-state export (kräver EstyJS-engine stöd)
-- Konfigurerbar keymap och full gamepad-mapping UI
+### Backlog
+- Spara-state export för Atari ST (kräver EstyJS-engine stöd)
+- Fler system (GB/GBC, SNES) via stabila kärnor
+- Konfigurerbar keymap per system
+- Gamepad-mapping UI
 - WebGL CRT-shader
-- Inbyggd diskhanterare med metadata (utan att distribuera spel)

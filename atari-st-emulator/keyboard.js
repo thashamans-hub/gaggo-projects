@@ -271,6 +271,7 @@ EstyJs.Keyboard = function (opts) {
     }
 
     function keyDown(evt) {
+        var p=document.getElementById('panel-atari'); if(p && !p.classList.contains('active')) return;
         if (self.active) {
             registerKeyDown(evt.keyCode);
             if (!evt.metaKey) return false;
@@ -333,6 +334,7 @@ EstyJs.Keyboard = function (opts) {
         }
     }
     function keyUp(evt) {
+        var p=document.getElementById('panel-atari'); if(p && !p.classList.contains('active')) return;
         registerKeyUp(evt.keyCode);
         if (self.active && !evt.metaKey) return false;
     }
@@ -393,6 +395,7 @@ EstyJs.Keyboard = function (opts) {
     }
 
     function keyPress(evt) {
+        var p=document.getElementById('panel-atari'); if(p && !p.classList.contains('active')) return;
         if (self.active && !evt.metaKey) return false;
     }
 
