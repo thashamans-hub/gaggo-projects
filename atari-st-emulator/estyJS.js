@@ -208,7 +208,7 @@ function EstyJs(output) {
     }
 
     self.setFrameskip = function (frameSkipEnabled) {
-        display.setFrameskip(frameSkipEnabled);
+        display.setFrameSkip(frameSkipEnabled);
     }
 
     self.setMemory = function (mem1mb) {

@@ -205,8 +205,10 @@ EstyJs.Keyboard = function (opts) {
     }
 
     function mouseMove(evt) {
-        mouseX = evt.pageX - $("#" + output).offset().left;
-        mouseY = evt.pageY - $("#" + output).offset().top;
+        var el = document.getElementById(output);
+        var rect = el ? el.getBoundingClientRect() : { left: 0, top: 0 };
+        mouseX = evt.pageX - (rect.left + window.scrollX);
+        mouseY = evt.pageY - (rect.top + window.scrollY);
         if (oldMouseX == -10000) {
             oldMouseX = mouseX;
             oldMouseY = mouseY;
@@ -654,10 +656,13 @@ EstyJs.Keyboard = function (opts) {
 
                     dataOut.push(0xf7);
                     dataOut.push(0 | (absLeftUpSinceLast ? 8 : 0) | (absLeftDownSinceLast ? 4 : 0) | (absRightUpSinceLast ? 2 : 0) | (absRightDownSinceLast ? 1 : 0));
-                    dataOut.push(Math.floor((mouseX / $("#" + output).width() * mouseXmax) >> 8));
-                    dataOut.push(Math.floor((mouseX / $("#" + output).width() * mouseXmax) & 0xff));
-                    dataOut.push(Math.floor((mouseY / $("#" + output).height() * mouseYmax) >> 8));
-                    dataOut.push(Math.floor((mouseY / $("#" + output).height() * mouseYmax) & 0xff));
+                    var _el = document.getElementById(output);
+                    var _w = _el ? _el.getBoundingClientRect().width : 1;
+                    var _h = _el ? _el.getBoundingClientRect().height : 1;
+                    dataOut.push(Math.floor((mouseX / _w * mouseXmax) >> 8));
+                    dataOut.push(Math.floor((mouseX / _w * mouseXmax) & 0xff));
+                    dataOut.push(Math.floor((mouseY / _h * mouseYmax) >> 8));
+                    dataOut.push(Math.floor((mouseY / _h * mouseYmax) & 0xff));
                     absLeftDownSinceLast = false;
                     absLeftUpSinceLast = false;
                     absRightDownSinceLast = false;

@@ -126,9 +126,9 @@
         return;
       }
       wireEvents();
-      estyjs.setJoystick(joystick.checked);
-      estyjs.setFrameskip(frameskip.checked);
-      estyjs.setMemory(ram.checked);
+      try { estyjs.setJoystick(joystick.checked); } catch (e) { console.warn(e); }
+      try { estyjs.setFrameskip(frameskip.checked); } catch (e) { console.warn(e); }
+      // Avoid reset before ROM is loaded; only apply if user toggles.
       setStatus("Redo. Ladda en .st/.msa/.zip (laglig egen kopia) för Drive A.");
     } catch (err) {
       console.error(err);
