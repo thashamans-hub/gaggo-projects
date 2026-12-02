@@ -24,7 +24,7 @@
       </div>
       <div class="topbar-right">
         <div class="pill" id="romPill">ROM: laddar…</div>
-        <div class="pill pill-accent">v2.0 HUB</div>
+        <div class="pill pill-accent">v2.1 HUB</div>
         <button id="btnAbout" class="ghost small" type="button">Om</button>
       </div>
     </header>
@@ -33,6 +33,7 @@
       <button class="sys-tab active" data-system="atari"><span class="sys-dot"></span>Atari ST</button>
       <button class="sys-tab" data-system="nes"><span class="sys-dot"></span>NES</button>
       <button class="sys-tab" data-system="chip8"><span class="sys-dot"></span>CHIP-8</button>
+      <button class="sys-tab" data-system="more"><span class="sys-dot"></span>Fler system</button>
     </nav>
 
     <!-- ATARI ST -->
@@ -177,7 +178,7 @@
             <p class="help">Ladda ditt eget CHIP-8-program (.ch8/.c8).</p>
             <label class="field"><span>Programfil</span><input type="file" id="chip8File" accept=".ch8,.c8,.rom"></label>
             <div id="chip8Drop" class="drop-zone" tabindex="0"><strong>Dra och släpp .ch8 här</strong><span>eller använd filväljaren</span></div>
-            <div class="buttons"><button id="chip8Reset" type="button">Reset</button><button id="chip8Pause" type="button">Pausa</button></div>
+            <div class="buttons"><button id="chip8Reset" type="button">Reset</button><button id="chip8Pause" type="button">Pausa</button><button id="chip8Demo" type="button">Demo</button></div>
           </div>
           <div class="panel card">
             <h2>CHIP-8 Keypad</h2>
@@ -188,6 +189,47 @@
               <div><kbd>A S D F</kbd><span>7 8 9 E</span></div>
               <div><kbd>Z X C V</kbd><span>A 0 B F</span></div>
             </div>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <!-- MORE SYSTEMS -->
+    <section class="system-panel" id="panel-more" data-system="more">
+      <main class="layout">
+        <section class="screen-panel panel">
+          <div class="panel-head">
+            <div><h2>Fler system (EmulatorJS)</h2><p class="muted">Kör många fler system via EmulatorJS. Välj system, ladda din lagliga ROM och starta.</p></div>
+          </div>
+          <div class="canvas-shell">
+            <div id="ejsWrap" class="ejs-wrap">
+              <div id="ejsPlayer" class="ejs-player"></div>
+              <div id="ejsPlaceholder" class="ejs-placeholder">
+                <strong>Välj system och ROM</strong>
+                <span>EmulatorJS laddas externt från cdn.emulatorjs.org när du startar.</span>
+              </div>
+            </div>
+          </div>
+          <div class="status-row"><div class="status-left"><span class="dot ok" id="ejsDot"></span><span id="ejsStatus">Redo. Välj system och ladda ROM.</span></div><div class="status-right"><span id="ejsSystemLabel">—</span></div></div>
+        </section>
+        <aside class="controls-panel">
+          <div class="panel card">
+            <h2>Starta emulator</h2>
+            <p class="help">Använd egna lagliga ROM:ar. EmulatorJS-kärnor hämtas från CDN vid start.</p>
+            <label class="field"><span>System</span>
+              <select id="ejsCore">
+                <option value="gb">Game Boy / Game Boy Color</option>
+                <option value="gba">Game Boy Advance</option>
+                <option value="snes">Super Nintendo</option>
+                <option value="segaMD">Sega Mega Drive / Genesis</option>
+                <option value="segaMS">Sega Master System</option>
+                <option value="arcade">Arcade (MAME 2003)</option>
+                <option value="psx">PlayStation (kräver BIOS/kapabel enhet)</option>
+              </select>
+            </label>
+            <label class="field"><span>ROM-fil</span><input type="file" id="ejsFile"></label>
+            <div class="buttons"><button id="ejsStart" type="button">Starta</button><button id="ejsStop" class="ghost" type="button">Stoppa</button></div>
+            <p class="help small-note">Vissa system (t.ex. PS1) är tunga och kan kräva kraftigare enhet/BIOS.</p>
           </div>
         </aside>
       </main>
@@ -204,7 +246,7 @@
       <div class="modal-head"><h2>Om Retro Emulator Hub Pro</h2><button id="closeAbout" class="ghost small" type="button">Stäng</button></div>
       <p>En multi-emulator webapp med <strong>Atari ST</strong> (EstyJS + EmuTOS), <strong>NES</strong> (jsnes) och <strong>CHIP-8</strong> (inbyggd).</p>
       <ul class="about-list">
-        <li><strong>v2.0 HUB</strong> — flera emulatorer, FPS, touch/gamepad, persistens, PWA-shell.</li>
+        <li><strong>v2.1 HUB</strong> — Atari ST, NES, CHIP-8, Fler system (EmulatorJS), demo, persistens, PWA-shell.</li>
         <li>Inga kommersiella ROM:ar eller spel medföljer.</li>
         <li>Använd endast lagliga filer du äger.</li>
       </ul>

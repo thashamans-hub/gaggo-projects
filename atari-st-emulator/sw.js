@@ -1,4 +1,4 @@
-const CACHE = 'retro-hub-v2';
+const CACHE = 'retro-hub-v2.1';
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './icon.svg', './manifest.webmanifest',
   './estyJS.js','./processor.js','./keyboard.js','./mfp.js','./fdc.js','./io.js','./bug.js',

@@ -228,12 +228,63 @@
     $("chip8Reset").addEventListener("click",()=>{ chip.reset(); chip.drawFlag=true; chip.render(); setStatus("CHIP-8 återställd."); });
     $("chip8Pause").addEventListener("click",()=>{ const running=chip.pauseResume(); $("chip8Pause").textContent=running?"Pausa":"Fortsätt"; setStatus(running?"Kör.":"Pausad."); });
     $("chip8Fullscreen").addEventListener("click",()=>{ if(!document.fullscreenElement) canvas.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
+    $("chip8Demo").addEventListener("click",()=>{
+      // Small public-domain CHIP-8 test/demo (IBM logo style test ROM, base64)
+      const b64="00E0A22A600C6108D01F7009A239D01FA23CD01F640060F0D01FA24AD01F7208A234D01FA23ED01F6060F0D01FA246D01F7208A240D01F7040F2D01FA24CD01FA24ED01F7010F2D01F1218";
+      const bytes=new Uint8Array(b64.match(/.{1,2}/g).map(h=>parseInt(h,16)));
+      chip.load(bytes.buffer); chip.start(); setStatus("Kör: Inbyggd demo (test-ROM).");
+    });
 
     document.addEventListener("keydown", e=>{ if(!document.getElementById("panel-chip8").classList.contains("active")) return; const k=e.key.toLowerCase(); if(chip.keyMap[k]!==undefined){ e.preventDefault(); chip.keys[chip.keyMap[k]]=1; } });
     document.addEventListener("keyup", e=>{ if(!document.getElementById("panel-chip8").classList.contains("active")) return; const k=e.key.toLowerCase(); if(chip.keyMap[k]!==undefined){ e.preventDefault(); chip.keys[chip.keyMap[k]]=0; } });
   }
 
+  // ---------- More Systems (EmulatorJS) ----------
+  function initMore() {
+    const status = $("ejsStatus"); const label = $("ejsSystemLabel");
+    let currentUrl = null;
+    function setStatus(t){ status.textContent=t; }
+    function stop() {
+      $("ejsPlayer").innerHTML = "";
+      $("ejsPlaceholder").style.display = "flex";
+      if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
+      setStatus("Stoppad."); label.textContent = "—";
+    }
+    $("ejsStop").addEventListener("click", stop);
+    $("ejsStart").addEventListener("click", () => {
+      const file = $("ejsFile").files && $("ejsFile").files[0];
+      const core = $("ejsCore").value;
+      if (!file) { setStatus("Välj en ROM-fil först."); return; }
+      stop();
+      $("ejsPlaceholder").style.display = "none";
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      currentUrl = URL.createObjectURL(file);
+      window.EJS_player = "#ejsPlayer";
+      window.EJS_core = core;
+      window.EJS_gameUrl = currentUrl;
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_startOnLoaded = true;
+      const wrap = $("ejsPlayer");
+      wrap.innerHTML = "";
+      const div = document.createElement("div");
+      div.style.width = "100%"; div.style.height = "100%";
+      div.id = "ejs-game";
+      wrap.appendChild(div);
+      window.EJS_player = "#ejs-game";
+      const old = document.getElementById("ejs-loader-script");
+      if (old) old.remove();
+      const s = document.createElement("script");
+      s.id = "ejs-loader-script";
+      s.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      s.onload = () => setStatus(`Kör: ${file.name}`);
+      s.onerror = () => setStatus("Kunde inte ladda EmulatorJS från CDN.");
+      document.body.appendChild(s);
+      label.textContent = $("ejsCore").selectedOptions[0].textContent;
+      setStatus("Laddar EmulatorJS...");
+    });
+  }
+
   window.addEventListener("load", () => setTimeout(() => {
-    initGlobal(); initTabs(); initAtari(); initNES(); initChip8();
+    initGlobal(); initTabs(); initAtari(); initNES(); initChip8(); initMore();
   }, 200));
 })();

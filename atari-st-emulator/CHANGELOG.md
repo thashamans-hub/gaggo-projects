@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.1.0 — Hub Expansion
+
+### Added
+- **Fler system (EmulatorJS):** Ny panel för att köra många fler system via EmulatorJS (CDN), med systemval + ROM-uppladdning.
+- **CHIP-8 Demo:** Inbyggd test/demo-ROM för snabb verifiering.
+- CSS/UX för EmulatorJS-panel och demo-knapp.
+
+### Changed
+- Version badge/modal uppdaterad till v2.1 HUB.
+- Docs uppdaterade.
+
 ## v2.0.0 — Multi-Emulator Hub
 
 ### Added
@@ -11,7 +22,6 @@
 
 ### Changed
 - Ommärkt från "Atari ST Emulator Pro" till "Retro Emulator Hub Pro".
-- README/REQUIREMENTS/MEGA_PLAN uppdaterade för multi-emulator.
 
 ## v1.2.0 — Pro Workstation
 - FPS-räknare, inställningspersistens, touch-kontroller, Gamepad API, Om-modal, PWA-light.
