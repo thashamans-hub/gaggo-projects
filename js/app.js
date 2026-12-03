@@ -1530,7 +1530,7 @@
         name: f.name, url: f.url, size: f.size, type: f.type,
         path: f.url, icon: f.icon || '', tags: (f.tags || []).slice(),
         pinned: !!f.pinned, starred: !!f.starred, folder: f.folder || '',
-        albums: (f.albums || []).slice(), createdAt: f.createdAt || new Date().toISOString(), shared: false
+        albums: (f.albums || []).slice(), note: f.note || '', createdAt: f.createdAt || new Date().toISOString(), shared: false
       };
     });
     Store.importMetadata(JSON.stringify({ files: metas }));

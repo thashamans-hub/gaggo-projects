@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 27.0
+## Nya i 28.0
+
+- **Notes & annotations** – anteckningar bevaras nu även i delade samlingar vid sparamling.
+
+# Nya i 27.0
 
 - **Skalbarhet** – filvyn återställer visningsgräns (60) vid filter, sök och samling; effektivare hantering av stora samlingar.
 

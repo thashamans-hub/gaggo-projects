@@ -44,6 +44,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 🧭 Onboarding | Interaktiv 4-stegs tour på första besök – uppladdning, sök, delning, skydd |
 | ⌨️ Keyboard | Full command center: palette, `/`, `?`, `U`, `Ctrl+A`, `J/K`, `Ctrl+V` |
 | 📦 Skalbarhet | Filvyn återställer visningsgräns vid filter/sök; effektiv stor-databas |
+| 📝 Notes | Anteckningar per fil bevaras även i delade samlingar vid sparamling |
 
 ## 🚀 Kom igång
 
