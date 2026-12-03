@@ -149,6 +149,7 @@
     $("btnPause").addEventListener("click",()=>{ const running=estyjs.pauseResume(); paused=!running; $("btnPause").textContent=paused?"Fortsätt":"Pausa"; setStatus(paused?"Pausad.":"Kör.","ok"); });
     $("btnSound").addEventListener("click",()=>{ soundOn=!!estyjs.soundToggle(); $("btnSound").textContent=soundOn?"Ljud av":"Ljud på"; setStatus(soundOn?"Ljud på.":"Ljud av.","ok"); });
     $("btnFullscreen").addEventListener("click",()=>{ const el=$("canvasShell"); if(!document.fullscreenElement) el.requestFullscreen().catch(()=>setStatus("Helskärm misslyckades.","err")); else document.exitFullscreen(); });
+    $("canvasShell").addEventListener("dblclick",()=>{ const el=$("canvasShell"); if(!document.fullscreenElement) el.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
     $("btnScreenshot").addEventListener("click",downloadScreenshot);
     $("btnScreenshot2").addEventListener("click",downloadScreenshot);
     $("btnLoadState").addEventListener("click",()=>$("loadStateInput").click());
@@ -161,6 +162,8 @@
     $("scaleMode").addEventListener("change",e=>{ applyScale(e.target.value); persist(); });
     $("clearRecent").addEventListener("click",()=>{ localStorage.removeItem(RECENT_KEY); renderRecent(); });
     document.addEventListener("keydown",e=>{ const tag=(e.target&&e.target.tagName||"").toLowerCase(); if(tag==="input"||tag==="select"||tag==="textarea") return; if(e.altKey&&(e.key==="p"||e.key==="P")){e.preventDefault();$("btnPause").click();} if(e.altKey&&(e.key==="r"||e.key==="R")){e.preventDefault();$("btnReset").click();} if(e.altKey&&(e.key==="s"||e.key==="S")){e.preventDefault();downloadScreenshot();} });
+    let autoPaused=false;
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!paused){ try{estyjs.pauseResume(); paused=true; autoPaused=true; $("btnPause").textContent='Fortsätt';}catch{} } } else if(autoPaused){ try{estyjs.pauseResume(); paused=false; autoPaused=false; $("btnPause").textContent='Pausa';}catch{} } });
 
     // Init
     try {
@@ -207,19 +210,22 @@
     }
     function start() { if (running) return; running = true; paused = false; raf = requestAnimationFrame(loop); }
     function stop() { running = false; if (raf) cancelAnimationFrame(raf); }
+    let nesGain=null;
     function ensureAudio() {
       if (audioCtx) return;
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       audioCtx = new AC({ sampleRate: 44100 });
       scriptNode = audioCtx.createScriptProcessor(1024, 0, 2);
+      nesGain = audioCtx.createGain(); nesGain.gain.value = ($("nesVolume").value||70)/100;
       scriptNode.onaudioprocess = (e) => {
         const outL = e.outputBuffer.getChannelData(0), outR = e.outputBuffer.getChannelData(1);
         for (let i=0;i<outL.length;i++){ outL[i]=audioL.length?audioL.shift():0; outR[i]=audioR.length?audioR.shift():0; }
         if (audioL.length>4096){ audioL.splice(0,audioL.length-2048); audioR.splice(0,audioR.length-2048); }
       };
-      scriptNode.connect(audioCtx.destination);
+      scriptNode.connect(nesGain).connect(audioCtx.destination);
     }
     $("nesSound").addEventListener("click",()=>{ ensureAudio(); nesSoundOn=!nesSoundOn; if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); $("nesSound").textContent=nesSoundOn?"Ljud av":"Ljud på"; setNesStatus(nesSoundOn?"NES-ljud på.":"NES-ljud av."); });
+    $("nesVolume").addEventListener("input",e=>{ if(nesGain) nesGain.gain.value = e.target.value/100; });
 
     function loadROM(file) {
       const reader = new FileReader();
@@ -239,6 +245,10 @@
     $("nesReset").addEventListener("click",()=>{ if(nes){ nes.reset(); setNesStatus("NES återställd."); }});
     $("nesPause").addEventListener("click",()=>{ paused=!paused; $("nesPause").textContent=paused?"Fortsätt":"Pausa"; setNesStatus(paused?"Pausad.":"Kör."); });
     $("nesFullscreen").addEventListener("click",()=>{ const el=canvas; if(!document.fullscreenElement) el.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
+    $("nesScreenshot").addEventListener("click",()=>{ try{ const a=document.createElement('a'); a.download=`nes-${Date.now()}.png`; a.href=canvas.toDataURL('image/png'); a.click(); setNesStatus('Skärmdump sparad.'); }catch(e){ setNesStatus('Kunde inte spara skärmdump.'); } });
+    canvas.addEventListener('dblclick',()=>{ if(!document.fullscreenElement) canvas.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
+    let nesAutoPaused=false;
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!paused && running){ paused=true; nesAutoPaused=true; $("nesPause").textContent='Fortsätt'; } } else if(nesAutoPaused){ paused=false; nesAutoPaused=false; $("nesPause").textContent='Pausa'; } });
 
     const keyMap = { ArrowUp:jsnes.Controller.BUTTON_UP, ArrowDown:jsnes.Controller.BUTTON_DOWN, ArrowLeft:jsnes.Controller.BUTTON_LEFT, ArrowRight:jsnes.Controller.BUTTON_RIGHT, z:jsnes.Controller.BUTTON_A, x:jsnes.Controller.BUTTON_B, Enter:jsnes.Controller.BUTTON_START, Shift:jsnes.Controller.BUTTON_SELECT };
     document.addEventListener("keydown", e=>{ if(!document.getElementById("panel-nes").classList.contains("active")) return; const k=e.key.length===1?e.key.toLowerCase():e.key; if(keyMap[k]!==undefined){ e.preventDefault(); ensure(); nes.buttonDown(1,keyMap[k]); } });
@@ -249,9 +259,10 @@
   function initChip8() {
     const canvas = $("chip8Canvas"); canvas.width = 640; canvas.height = 320;
     const chip = new window.Chip8(canvas);
-    let audioCtx=null, osc=null, gain=null;
+    let audioCtx=null, osc=null, gain=null, c8Vol=0.03;
     function ensureAudio(){ if(audioCtx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; audioCtx=new AC(); gain=audioCtx.createGain(); gain.gain.value=0; osc=audioCtx.createOscillator(); osc.type='square'; osc.frequency.value=440; osc.connect(gain).connect(audioCtx.destination); osc.start(); }
-    chip.onSound = (on)=>{ if(!audioCtx) return; if(audioCtx.state==='suspended') audioCtx.resume(); gain.gain.value = on ? 0.03 : 0; };
+    chip.onSound = (on)=>{ if(!audioCtx) return; if(audioCtx.state==='suspended') audioCtx.resume(); gain.gain.value = on ? c8Vol : 0; };
+    $("chip8Volume").addEventListener("input",e=>{ c8Vol = (e.target.value/100)*0.1; });
     chip.start();
     function setStatus(t){ $("chip8Status").textContent=t; }
     const C8_RECENT='chip8-recent';
@@ -272,6 +283,10 @@
     $("chip8Reset").addEventListener("click",()=>{ chip.reset(); chip.drawFlag=true; chip.render(); setStatus("CHIP-8 återställd."); });
     $("chip8Pause").addEventListener("click",()=>{ const running=chip.pauseResume(); $("chip8Pause").textContent=running?"Pausa":"Fortsätt"; setStatus(running?"Kör.":"Pausad."); });
     $("chip8Fullscreen").addEventListener("click",()=>{ if(!document.fullscreenElement) canvas.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
+    $("chip8Screenshot").addEventListener("click",()=>{ try{ const a=document.createElement('a'); a.download=`chip8-${Date.now()}.png`; a.href=canvas.toDataURL('image/png'); a.click(); setStatus('Skärmdump sparad.'); }catch(e){ setStatus('Kunde inte spara skärmdump.'); } });
+    canvas.addEventListener('dblclick',()=>{ if(!document.fullscreenElement) canvas.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
+    let c8AutoPaused=false;
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!chip.paused){ chip.pauseResume(); c8AutoPaused=true; $("chip8Pause").textContent='Fortsätt'; } } else if(c8AutoPaused){ chip.pauseResume(); c8AutoPaused=false; $("chip8Pause").textContent='Pausa'; } });
     $("chip8Demo").addEventListener("click",()=>{
       ensureAudio();
       const b64="00E0A22A600C6108D01F7009A239D01FA23CD01F640060F0D01FA24AD01F7208A234D01FA23ED01F6060F0D01FA246D01F7208A240D01F7040F2D01FA24CD01FA24ED01F7010F2D01F1218";

@@ -1,31 +1,30 @@
 # Changelog
 
-## v2.2.0 — 10-stegs polish
+## v2.3.0 — Continuous polish
 
 ### Added
-- Inställningsexport/import/återställ (JSON) i Om-modal.
-- CHIP-8 WebAudio-beep kopplad till sound timer.
-- Per-system senaste filer: NES och CHIP-8 (localStorage-metadata).
-- Atari ST: Auto-reset vid disk-laddning (toggle, sparas i inställningar).
-- NES-ljud: toggle med WebAudio (användargest).
-- EmulatorJS: minns senaste core och visar ROM-namn i status.
+- Skärmdump-knappar för NES och CHIP-8.
+- Volymkontroller för NES-ljud och CHIP-8-beep.
+- Dubbelklick på canvas för helskärm (alla system).
+- Auto-paus när webbläsarfliken blir dold, auto-återuppta vid återkomst.
 
 ### Changed
-- Om-modal uppdaterad med keymaps och v2.2-info.
-- SW-cache bump till v2.2.
+- SW-cache bump v2.3, docs/badges uppdaterade.
+
+## v2.2.0 — 10-stegs polish
+- Inställningsexport/import/återställ, CHIP-8 beep, per-system recent, Atari auto-reset, NES-ljud, EmulatorJS-minne.
 
 ## v2.1.0 — Hub Expansion
-- Fler system-panel (EmulatorJS), CHIP-8 demo, docs.
+- Fler system-panel (EmulatorJS), CHIP-8 demo.
 
 ## v2.0.0 — Multi-Emulator Hub
-- Hub-flikar: Atari ST, NES, CHIP-8. Input-isolering, PWA/manifest/SW.
+- Atari ST, NES, CHIP-8 hub + input-isolering.
 
 ## v1.2.0 — Pro Workstation
-- FPS, inställningspersistens, touch/gamepad, Om-modal, PWA-light.
+- FPS, persistens, touch/gamepad, PWA-light.
 
 ## v1.1.0 — Pro Upgrade
-- Pro UI, skärmdump, snapshot-load, senaste filer, CRT/skalning, ROM-status, Alt-genvägar.
-- Fixar: init före ROM, frameskip mismatch, keyboard jQuery, 192KB EmuTOS/ROM-mask.
+- Pro UI, skärmdump, snapshot-load, CRT/skalning, stabilitetsfixar.
 
 ## v1.0.0 — Initial
-- Första EstyJS-wrappern med Drive A/B, drag/drop, reset/paus/ljud/fullscreen.
+- EstyJS-wrapper.
