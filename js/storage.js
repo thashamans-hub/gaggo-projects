@@ -16,6 +16,7 @@
   var LS_PENDING_UPLOADS = 'terrarium.pending-uploads.v1';
   var LS_ALBUMS = 'terrarium.albums.v1';
   var LS_SAVED = 'terrarium.saved-collections.v1';
+  var LS_SESSION = 'terrarium.session.v1';
   var DB_NAME = 'terrarium-files';
   var STORE = 'files';
 
@@ -178,6 +179,7 @@
         opts.signal.addEventListener('abort', function () { xhr.abort(); }, { once: true });
       }
       xhr.onabort = function () { reject(new DOMException('Avbruten', 'AbortError')); };
+      xhr.responseType = opts.responseType || '';
       xhr.open(opts.method || 'GET', opts.url);
       Object.keys(opts.headers || {}).forEach(function (k) {
         xhr.setRequestHeader(k, opts.headers[k]);
@@ -188,6 +190,11 @@
         };
       }
       xhr.onload = function () {
+        if (xhr.responseType === 'arraybuffer') {
+          if (xhr.status >= 200 && xhr.status < 300) resolve(new Uint8Array(xhr.response));
+          else reject(new Error('HTTP ' + xhr.status));
+          return;
+        }
         var body = null;
         try { body = xhr.responseText ? JSON.parse(xhr.responseText) : null; } catch (e) { body = xhr.responseText; }
         if (xhr.status >= 200 && xhr.status < 300) resolve(body || {});
@@ -350,12 +357,30 @@
       }).then(function (rows) {
         if (Array.isArray(rows)) {
           saveLocalFiles(rows);
-          return rows;
+          var bucket = c.bucket || 'vault';
+          var baseUrl = String(c.url).replace(/\/$/, '');
+          return Promise.all(rows.map(function (r) {
+            if (r.local) return r;
+            var objUrl = baseUrl + '/storage/v1/object/public/' + encodeURIComponent(bucket) + '/' + encPath(r.path || '');
+            return xhrSend({ method: 'GET', url: objUrl, responseType: 'arraybuffer' }).then(function (buf) {
+              var blob = new Blob([buf], { type: (r.type || 'application/octet-stream') });
+              return idbPut(r.id, blob).then(function () { return r; });
+            }).catch(function () { return r; });
+          })).then(function (rs) { return rs; });
         }
         return localFiles();
       }).catch(function (e) {
         console.warn('[Terrarium] Kunde inte hämta metadata:', e.message);
         return localFiles();
+      });
+    },
+
+    getBlob: function (meta) {
+      var c = sbConfig();
+      var baseUrl = String(c.url || '').replace(/\/$/, '');
+      var url = baseUrl + '/storage/v1/object/public/' + encodeURIComponent(c.bucket || 'vault') + '/' + encPath(meta.path || meta.url || '');
+      return xhrSend({ method: 'GET', url: url, responseType: 'arraybuffer' }).then(function (buf) {
+        return new Blob([buf], { type: meta.type || 'application/octet-stream' });
       });
     },
 
@@ -505,6 +530,7 @@
      CATBOX — permanent gratislagring via same-origin proxy
      ============================================================ */
   var catboxReady = false;
+  var sbClientCache = null;
 
   var CatboxAdapter = {
     id: 'catbox',
@@ -676,6 +702,48 @@
       return Promise.all(dirty.map(function (f) { return Store.updateMeta(f); })).then(function () {
         return { moved: moved, tagged: tagged, unchanged: unchanged, count: dirty.length };
       });
+    },
+
+    // Session/användare (Supabase auth) – håller kvar sessionen lokalt.
+    getSessionUser: function () { return readJSON(LS_SESSION, null); },
+    setSessionUser: function (u) { writeJSON(LS_SESSION, u); return u; },
+    clearSessionUser: function () { try { localStorage.removeItem(LS_SESSION); } catch (e) {} return null; },
+
+    sbClient: function () {
+      var c = settings.supabase || {};
+      if (!c.url || !c.anonKey) return null;
+      if (sbClientCache) return sbClientCache;
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        try {
+          sbClientCache = window.supabase.createClient(String(c.url).replace(/\/$/, ''), c.anonKey, {
+            auth: { persistSession: true, autoRefreshToken: true, storageKey: 'gaggo-supabase' }
+          });
+          return sbClientCache;
+        } catch (e) { sbClientCache = null; }
+      }
+      return null;
+    },
+
+    signInWithPassword: function (email, password) {
+      var c = Store.sbClient();
+      if (!c || !c.auth) return Promise.reject(new Error('Supabase-klient kunde inte initieras.'));
+      return c.auth.signInWithPassword({ email: email, password: password });
+    },
+
+    signOutSupabase: function () {
+      var c = Store.sbClient();
+      if (!c || !c.auth) return Promise.resolve();
+      return c.auth.signOut();
+    },
+
+    onAuthStateChange: function (cb) {
+      var c = Store.sbClient();
+      if (!c || !c.auth) return function () {};
+      var h = c.auth.onAuthStateChange(function (event, session) {
+        try { if (event === 'SIGNED_IN' && session) Store.setSessionUser({ email: session.user && session.user.email, id: session.user && session.user.id }); else if (event === 'SIGNED_OUT') Store.clearSessionUser(); } catch (e) {}
+        cb(event, session);
+      });
+      return function () { if (h && h.subscription && h.subscription.unsubscribe) h.subscription.unsubscribe(); };
     },
 
     // Flytta metadata mellan adaptrar (t.ex. lokal demo -> moln)

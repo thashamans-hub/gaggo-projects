@@ -2166,6 +2166,17 @@
     var ab = $('#ambientBtn'); if (ab) ab.classList.toggle('active', !!state.ambient);
     if (!state.autoRenewStarted) { state.autoRenewStarted = true; startAutoRenew(); }
     processPendingUploads();
+    Store.onAuthStateChange(function (event, session) {
+      if (event === 'SIGNED_IN' && session) {
+        toast('Välkommen till din terrarium ☁️');
+        reloadVault();
+      }
+      if (event === 'SIGNED_OUT') {
+        Store.clearSessionUser();
+        toast('Du är utloggad – lokala filer återställda 🌿');
+        reloadVault();
+      }
+    });
     var dot = $('#activityDot'); if (dot) dot.hidden = Store.getActivity().length === 0;
     if (/^#c=/.test(location.hash)) {
       state.ready = true;
@@ -2191,6 +2202,17 @@
     });
     if (refetch) renderProvider();
     setTimeout(function () { observeReveals(document); }, 80);
+  }
+
+  function reloadVault() {
+    var adapter = Store.getAdapter();
+    return adapter.init().then(function () { return adapter.list(); }).then(function (list) {
+      var trashed = new Set(Store.getTrash().map(function (t) { return t.id; }));
+      state.files = (Array.isArray(list) ? list : []).filter(function (f) { return !trashed.has(f.id); });
+      renderTrash(); renderFiles();
+      state.ready = true;
+      checkAchievements(true);
+    }).catch(function (e) { console.warn('[Terrarium] Reload misslyckades:', e.message); });
   }
 
   /* ---------------- Events ---------------- */
@@ -2273,6 +2295,13 @@
       var chip = e.target.closest('.chip'); if (!chip) return; state.filter = chip.dataset.filter; renderFiles();
     });
     $('#saveSearchBtn') && $('#saveSearchBtn').addEventListener('click', saveCurrentCollection);
+    $('#supaSignIn') && $('#supaSignIn').addEventListener('click', function () {
+      var email = ($('#supaEmail') && $('#supaEmail').value || '').trim();
+      var pass = ($('#supaPassword') && $('#supaPassword').value || '');
+      if (!email || !pass) { toast('Ange e-post + lösenord', 'err'); return; }
+      Store.signInWithPassword(email, pass).then(function () { toast('Inloggad ☁️ – din terrarium laddas från molnet'); }).catch(function (e) { toast('Inloggning misslyckades: ' + e.message, 'err'); });
+    });
+    $('#supaSignOut') && $('#supaSignOut').addEventListener('click', function () { Store.signOutSupabase().then(function () { toast('Utloggad – lokala filer återställda 🌿'); }); });
     $('#collectionList') && $('#collectionList').addEventListener('dragover', function (e) {
       if (e.target.closest('[data-collection]')) e.preventDefault();
     });

@@ -45,7 +45,7 @@ async function test(name, fn) {
   const Z = sandbox.TerrariumZip;
   const ZR = sandbox.TerrariumZipReader;
 
-  console.log('\n🌿 GaGGos Projects 22.0 – tester\n');
+  console.log('\n🌿 GaGGos Projects 23.0 – tester\n');
 
   await test('standardinställningar laddas', () => {
     assert.strictEqual(T.settings.provider, 'tmpfiles');
@@ -261,6 +261,13 @@ async function test(name, fn) {
     assert.strictEqual(T.getSavedCollections()[0].query, 'kod');
     T.saveSavedCollections([]);
     assert.strictEqual(T.getSavedCollections().length, 0);
+  });
+
+  await test('session hanteras', () => {
+    T.setSessionUser({ email: 'gaggo@gaggo.se', id: 'u1' });
+    assert.strictEqual(T.getSessionUser().email, 'gaggo@gaggo.se');
+    T.clearSessionUser();
+    assert.strictEqual(T.getSessionUser(), null);
   });
 
   console.log(`\n${passed} tester godkända, ${failed} misslyckade 🌿\n`);

@@ -39,6 +39,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 🗂️ Egna album | Skapa album med färg/ikon, tilldela filer via bulk eller drag-&-drop |
 | 🧠 Smart auto-organize | Filtyper sorteras automatiskt till mappar (Bilder/Video/Ljud/Kod/…) + läggs till typtaggar |
 | 🧠 Smart collections | Spara och återanvänd sökningar som namngivna smarta samlingar |
+| ☁️ Molnsynk | Supabase-auth + multi-device: samma konto, samma terrarium, alla enheter |
 
 ## 🚀 Kom igång
 

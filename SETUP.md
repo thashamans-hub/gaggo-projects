@@ -121,7 +121,11 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 22.0
+## 4. Nytt i 23.0
+
+- **Supabase Cloud Sync + multi-device** – auth (inloggning/konto) + session-hantering; inloggning laddar filbanken från Supabase (metadata + blob), utloggning återställer lokala filer.
+
+# 4. Nytt i 22.0
 
 - **Smart collections** – spara aktuell sökning som en namngiven samling (`🧠 Spara sökning`), återanvända den via samlingspanelen.
 

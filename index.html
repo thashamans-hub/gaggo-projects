@@ -10,13 +10,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=220">
+  <link rel="stylesheet" href="css/styles.css?v=230">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
-  <script src="js/config.js?v=220" defer></script>
-  <script src="js/storage.js?v=220" defer></script>
-  <script src="js/zip.js?v=220" defer></script>
-  <script src="js/zipread.js?v=220" defer></script>
-  <script src="js/app.js?v=220" defer></script>
+  <script src="js/config.js?v=230" defer></script>
+  <script src="js/storage.js?v=230" defer></script>
+  <script src="js/zip.js?v=230" defer></script>
+  <script src="js/zipread.js?v=230" defer></script>
+  <script src="js/app.js?v=230" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#vault">Hoppa till filerna</a>
@@ -340,6 +340,15 @@
 
         <div id="supaFields" hidden>
           <p class="subhead">Supabase</p>
+          <div class="auth-box">
+            <div class="field"><label for="supaEmail">E-post</label><input type="email" id="supaEmail" placeholder="digga@gaggo.se"></div>
+            <div class="field"><label for="supaPassword">Lösenord</label><input type="password" id="supaPassword" placeholder="••••••••"></div>
+            <div class="row">
+              <button class="btn btn-primary" id="supaSignIn" type="button">🔐 Logga in / Skapa konto</button>
+              <button class="btn btn-ghost" id="supaSignOut" type="button">🚪 Logga ut</button>
+            </div>
+            <p class="hint">Med Supabase-auth kopplas ditt terrarium till ditt konto – multi-device-synk (samma filbank på alla enheter).</p>
+          </div>
           <div class="field"><label for="setSupaUrl">Project URL</label><input type="text" id="setSupaUrl" placeholder="https://xxxx.supabase.co"></div>
           <div class="field"><label for="setSupaKey">Anon / public key</label><input type="password" id="setSupaKey" placeholder="eyJhbGciOi…"><div class="hint">Den här nyckeln är menad att vara publik. Sätt storage-policies du är bekväm med.</div></div>
           <div class="grid2">

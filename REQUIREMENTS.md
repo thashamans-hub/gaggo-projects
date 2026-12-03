@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 22.0
+## Nya i 23.0
+
+- **Supabase Cloud Sync + multi-device** – Supabase-auth (inloggning/konto) med session-hantering; vid inloggning laddas filbanken från molnet (metadata + blob-återställning), vid utloggning återställs den lokala.
+
+# Nya i 22.0
 
 - **Smart collections (saved searches)** – spara den aktuella sökningen (query + filter) som en namngiven samling; återanvänd via klick i samlingspanelen eller knappen 🧠 “Spara sökning”.
 
