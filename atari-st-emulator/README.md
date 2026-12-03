@@ -2,7 +2,7 @@
 
 Multi-emulator webapp i webbläsaren: **Atari ST** (EstyJS + EmuTOS), **NES** (jsnes), **CHIP-8** (inbyggd) och **Fler system** via EmulatorJS.
 
-![Retro Hub](https://img.shields.io/badge/Retro-Emulator%20Hub-7c8cff?style=for-the-badge) ![Version](https://img.shields.io/badge/Version-2.3-41e2ba?style=for-the-badge)
+![Retro Hub](https://img.shields.io/badge/Retro-Emulator%20Hub-7c8cff?style=for-the-badge) ![Version](https://img.shields.io/badge/Version-2.4-41e2ba?style=for-the-badge)
 
 ## Funktioner
 - **Atari ST:** Drive A/B, skärmdump, snapshot-load, CRT, skalning, FPS, auto-reset, touch/gamepad, inställningspersistens.

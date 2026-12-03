@@ -8,6 +8,12 @@
   function getExt(name) { const i = String(name || "").lastIndexOf("."); return i >= 0 ? String(name).slice(i).toLowerCase() : ""; }
   function loadSettings() { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch { return {}; } }
   function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(Object.assign(loadSettings(), s))); }
+  function toast(msg, type) {
+    const wrap = document.getElementById('toastWrap'); if (!wrap) return;
+    const el = document.createElement('div'); el.className = 'toast' + (type ? ' ' + type : '');
+    el.textContent = msg; wrap.appendChild(el);
+    setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity .2s'; setTimeout(()=>el.remove(), 200); }, 2200);
+  }
 
   // ---------- Tabs ----------
   function initTabs() {
@@ -32,12 +38,18 @@
     $("closeAbout").addEventListener("click", () => { about.hidden = true; });
     about.addEventListener("click", (e) => { if (e.target === about) about.hidden = true; });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+    document.addEventListener('keydown', (e) => {
+      if (!e.altKey) return;
+      const map = { '1':'atari','2':'nes','3':'chip8','4':'more' };
+      if (map[e.key]) { e.preventDefault(); const t = document.querySelector(`.sys-tab[data-system="${map[e.key]}"]`); if (t) t.click(); }
+    });
 
     const keys = [SETTINGS_KEY, RECENT_KEY, "nes-recent", "chip8-recent", "ejs-last"];
     $("exportSettings").addEventListener("click", () => {
       const data = {}; keys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; });
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "retro-hub-settings.json"; a.click();
+      toast('Inställningar exporterade.', 'ok');
     });
     $("importSettingsBtn").addEventListener("click", () => $("importSettingsFile").click());
     $("importSettingsFile").addEventListener("change", (e) => {
@@ -45,7 +57,7 @@
       const r = new FileReader(); r.onload = () => { try { const data = JSON.parse(r.result); Object.keys(data).forEach(k => localStorage.setItem(k, data[k])); location.reload(); } catch { alert("Ogiltig inställningsfil."); } };
       r.readAsText(f); e.target.value = "";
     });
-    $("resetSettings").addEventListener("click", () => { keys.forEach(k => localStorage.removeItem(k)); location.reload(); });
+    $("resetSettings").addEventListener("click", () => { keys.forEach(k => localStorage.removeItem(k)); toast('Inställningar återställda. Laddar om...', 'ok'); setTimeout(()=>location.reload(), 400); });
   }
 
   // ---------- Atari ST ----------
@@ -78,7 +90,7 @@
     }
 
     function downloadScreenshot() {
-      try { const a = document.createElement("a"); a.download = `atari-st-${Date.now()}.png`; a.href = $("EstyJsOutput").toDataURL("image/png"); a.click(); setStatus("Skärmdump sparad.", "ok"); }
+      try { const a = document.createElement("a"); a.download = `atari-st-${Date.now()}.png`; a.href = $("EstyJsOutput").toDataURL("image/png"); a.click(); setStatus("Skärmdump sparad.", "ok"); toast('Skärmdump sparad.', 'ok'); }
       catch (e) { console.error(e); setStatus("Kunde inte spara skärmdump.", "err"); }
     }
 
@@ -245,7 +257,7 @@
     $("nesReset").addEventListener("click",()=>{ if(nes){ nes.reset(); setNesStatus("NES återställd."); }});
     $("nesPause").addEventListener("click",()=>{ paused=!paused; $("nesPause").textContent=paused?"Fortsätt":"Pausa"; setNesStatus(paused?"Pausad.":"Kör."); });
     $("nesFullscreen").addEventListener("click",()=>{ const el=canvas; if(!document.fullscreenElement) el.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
-    $("nesScreenshot").addEventListener("click",()=>{ try{ const a=document.createElement('a'); a.download=`nes-${Date.now()}.png`; a.href=canvas.toDataURL('image/png'); a.click(); setNesStatus('Skärmdump sparad.'); }catch(e){ setNesStatus('Kunde inte spara skärmdump.'); } });
+    $("nesScreenshot").addEventListener("click",()=>{ try{ const a=document.createElement('a'); a.download=`nes-${Date.now()}.png`; a.href=canvas.toDataURL('image/png'); a.click(); setNesStatus('Skärmdump sparad.'); toast('Skärmdump sparad.','ok'); }catch(e){ setNesStatus('Kunde inte spara skärmdump.'); toast('Kunde inte spara skärmdump.','err'); } });
     canvas.addEventListener('dblclick',()=>{ if(!document.fullscreenElement) canvas.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
     let nesAutoPaused=false;
     document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!paused && running){ paused=true; nesAutoPaused=true; $("nesPause").textContent='Fortsätt'; } } else if(nesAutoPaused){ paused=false; nesAutoPaused=false; $("nesPause").textContent='Pausa'; } });
@@ -283,7 +295,7 @@
     $("chip8Reset").addEventListener("click",()=>{ chip.reset(); chip.drawFlag=true; chip.render(); setStatus("CHIP-8 återställd."); });
     $("chip8Pause").addEventListener("click",()=>{ const running=chip.pauseResume(); $("chip8Pause").textContent=running?"Pausa":"Fortsätt"; setStatus(running?"Kör.":"Pausad."); });
     $("chip8Fullscreen").addEventListener("click",()=>{ if(!document.fullscreenElement) canvas.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
-    $("chip8Screenshot").addEventListener("click",()=>{ try{ const a=document.createElement('a'); a.download=`chip8-${Date.now()}.png`; a.href=canvas.toDataURL('image/png'); a.click(); setStatus('Skärmdump sparad.'); }catch(e){ setStatus('Kunde inte spara skärmdump.'); } });
+    $("chip8Screenshot").addEventListener("click",()=>{ try{ const a=document.createElement('a'); a.download=`chip8-${Date.now()}.png`; a.href=canvas.toDataURL('image/png'); a.click(); setStatus('Skärmdump sparad.'); toast('Skärmdump sparad.','ok'); }catch(e){ setStatus('Kunde inte spara skärmdump.'); toast('Kunde inte spara skärmdump.','err'); } });
     canvas.addEventListener('dblclick',()=>{ if(!document.fullscreenElement) canvas.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
     let c8AutoPaused=false;
     document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!chip.paused){ chip.pauseResume(); c8AutoPaused=true; $("chip8Pause").textContent='Fortsätt'; } } else if(c8AutoPaused){ chip.pauseResume(); c8AutoPaused=false; $("chip8Pause").textContent='Pausa'; } });

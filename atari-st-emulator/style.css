@@ -164,3 +164,10 @@ kbd { display: inline-block; padding: 3px 7px; border-radius: 6px; background: r
 .ejs-placeholder { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--muted); text-align:center; padding:24px; }
 .ejs-placeholder strong { color:var(--text); font-size:1.1rem; }
 #chip8Demo { background: rgba(65,226,186,.12); border-color: rgba(65,226,186,.3); }
+
+/* Toast */
+.toast-wrap { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 200; pointer-events: none; }
+.toast { background: rgba(20,20,32,.96); border: 1px solid rgba(124,140,255,.25); color: var(--text); padding: 12px 14px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35); font-size: .86rem; max-width: 320px; animation: toastIn .18s ease-out; }
+.toast.ok { border-color: rgba(65,226,186,.35); }
+.toast.err { border-color: rgba(255,107,138,.4); }
+@keyframes toastIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
