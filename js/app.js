@@ -404,7 +404,7 @@
     if (state.wallpaperTimer) { clearInterval(state.wallpaperTimer); state.wallpaperTimer = null; }
     if (!theme.rotateWallpapers || theme.customWallpaper) return;
     state.wallpaperTimer = setInterval(function () {
-      var styles = ['jungle', 'night', 'amber'];
+      var styles = ['jungle', 'night', 'amber', 'dank'];
       var i = styles.indexOf(theme.wallpaperStyle || 'jungle');
       theme.wallpaperStyle = styles[(i + 1) % styles.length];
       Store.saveSettings({ theme: { wallpaperStyle: theme.wallpaperStyle } });
@@ -1439,9 +1439,10 @@
     return out;
   }
 
-  function encodeShare(files) {
-    var payload = { v: 1, f: files.map(function (f) {
-      return { n: f.name, u: f.url, s: f.size, t: f.type, i: f.icon || '', g: f.tags || [], p: !!f.pinned, r: !!f.starred, c: f.createdAt };
+  function encodeShare(files, opts) {
+    var role = (opts && opts.role) || 'viewer';
+    var payload = { v: 1, ro: role, f: files.map(function (f) {
+      return { n: f.name, u: f.url, s: f.size, t: f.type, i: f.icon || '', g: f.tags || [], p: !!f.pinned, r: !!f.starred, c: f.createdAt, a: (f.albums || []) || [], o: f.folder || '' };
     }) };
     var data = new TextEncoder().encode(JSON.stringify(payload));
     if (typeof CompressionStream === 'undefined') return Promise.resolve('p' + bytesToB64url(data));
@@ -1458,11 +1459,13 @@
     function parse(buf) {
       var obj = JSON.parse(new TextDecoder().decode(new Uint8Array(buf)));
       if (!obj || !Array.isArray(obj.f)) throw new Error('ogiltig samling');
+      var role = obj.ro || 'viewer';
       return obj.f.map(function (x, i) {
         return {
           id: 'share-' + i, name: x.n || 'fil', url: x.u || '', size: x.s || 0,
           type: x.t || 'application/octet-stream', icon: x.i || '', tags: x.g || [],
-          pinned: !!x.p, starred: !!x.r, createdAt: x.c || new Date().toISOString(), shared: true
+          pinned: !!x.p, starred: !!x.r, createdAt: x.c || new Date().toISOString(), shared: true,
+          albums: x.a || [], folder: x.o || ''
         };
       });
     }
@@ -1473,9 +1476,10 @@
     return Promise.resolve(parse(kind === 'g' ? bytes.buffer : bytes.buffer));
   }
 
-  function createShareLink(files) {
+  function createShareLink(files, opts) {
     if (!files.length) { toast('Inga filer att dela', 'err'); return; }
-    encodeShare(files).then(function (code) {
+    var role = (opts && opts.role) || 'viewer';
+    encodeShare(files, { role: role }).then(function (code) {
       var link = location.origin + location.pathname + '#c=' + code;
       copyText(link).then(function () {
         toast('Delbar samlingslänk kopierad – ' + files.length + ' filer 🔗');
@@ -1505,8 +1509,8 @@
         id: (crypto.randomUUID && crypto.randomUUID()) || ('s' + Date.now() + Math.random()),
         name: f.name, url: f.url, size: f.size, type: f.type,
         path: f.url, icon: f.icon || '', tags: (f.tags || []).slice(),
-        pinned: !!f.pinned, starred: !!f.starred,
-        createdAt: new Date().toISOString(), shared: false
+        pinned: !!f.pinned, starred: !!f.starred, folder: f.folder || '',
+        albums: (f.albums || []).slice(), createdAt: f.createdAt || new Date().toISOString(), shared: false
       };
     });
     Store.importMetadata(JSON.stringify({ files: metas }));
@@ -1939,7 +1943,7 @@
       { name: 'Visa dubletter', icon: 'copy', run: function () { state.collection = { type: 'duplicates', value: '' }; renderFiles(); } },
       { name: 'Byt bakgrundsbild', icon: 'image', run: function () { openModal('settingsModal'); setTimeout(function () { $('#wallpaperFile').click(); }, 120); } },
       { name: 'Byt bakgrundsstil', icon: 'sparkle', run: function () {
-        var styles = ['jungle', 'night', 'amber'];
+        var styles = ['jungle', 'night', 'amber', 'dank'];
         theme.wallpaperStyle = styles[(styles.indexOf(theme.wallpaperStyle || 'jungle') + 1) % styles.length];
         Store.saveSettings({ theme: { wallpaperStyle: theme.wallpaperStyle } });
         settings = Store.settings; theme = settings.theme;
@@ -1959,8 +1963,10 @@
       } },
       { name: 'Öppna städassistenten', icon: 'sparkle', run: function () { renderCleanup(); openModal('cleanupModal'); } },
       { name: 'Hantera album', icon: 'folder', run: function () { renderAlbumList(); openModal('albumsModal'); } },
+      { name: 'Byt bakgrund – dank (420)', icon: 'image', run: function () { var styles = ['jungle', 'night', 'amber', 'dank']; theme.wallpaperStyle = styles[(styles.indexOf(theme.wallpaperStyle || 'jungle') + 1) % styles.length]; Store.saveSettings({ theme: { wallpaperStyle: theme.wallpaperStyle } }); applyTheme(); fillSettingsForm(); toast('Bakgrund: ' + theme.wallpaperStyle); } },
       { name: 'Lägg till i album', icon: 'folder', run: bulkAlbum },
-      { name: 'Skapa delbar samlingslänk', icon: 'link', run: function () { createShareLink(state.selected.size ? selectedFiles() : state.files); } },
+      { name: 'Skapa delbar samlingslänk', icon: 'link', run: function () { createShareLink(state.selected.size ? selectedFiles() : state.files, { role: 'viewer' }); } },
+      { name: 'Dela samling som redigerare', icon: 'link', run: function () { createShareLink(state.selected.size ? selectedFiles() : state.files, { role: 'editor' }); } },
       { name: 'Förnya alla länkar', icon: 'undo', run: function () { state.selected.clear(); state.files.forEach(function (f) { state.selected.add(f.id); }); renewSelected(); } },
       { name: 'Växla ambient-ljud', icon: 'music', run: function () { toggleAmbient(); } },
       { name: 'Skapa delningssida (HTML)', icon: 'link', run: function () {

@@ -547,6 +547,9 @@ body.zen .wrap { width:min(1320px, calc(100% - 40px)); }
 /* 6.0: bakgrundsvarianter */
 body[data-wallpaper="night"]:not(.no-wallpaper) .wallpaper { background-image:url('../assets/wallpaper-night.svg'), radial-gradient(900px 700px at 85% 70%, rgba(42,215,154,.2), transparent 70%), linear-gradient(180deg,#0a0a1c,#070c14); }
 body[data-wallpaper="amber"]:not(.no-wallpaper) .wallpaper { background-image:url('../assets/wallpaper-amber.svg'), radial-gradient(900px 700px at 85% 55%, rgba(255,179,71,.2), transparent 70%), linear-gradient(180deg,#1a0d08,#100c08); }
+
+/* Discreet 420 · dank – mörk gyllengrön, subtilt för den som vill ha det */
+body[data-wallpaper="dank"]:not(.no-wallpaper) .wallpaper { background-image: radial-gradient(1000px 720px at 72% 18%, rgba(196, 214, 140, .16), transparent 62%), radial-gradient(820px 620px at 18% 92%, rgba(110, 150, 96, .14), transparent 68%), linear-gradient(165deg, #0b1209, #0a140d 55%, #07100a); animation: none; }
 .edit-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
 .edit-actions .btn { flex:1; padding:9px 12px; font-size:.8rem; }
 .image-tools { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }

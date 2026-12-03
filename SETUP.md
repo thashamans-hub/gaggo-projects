@@ -121,7 +121,11 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 23.0
+## 4. Nytt i 24.0
+
+- **Delbara album & share-roller** – delbara samlingslänkar med roll (viewer/editor); delade filer bevarar album och mappstruktur vid sparamling.
+
+# 4. Nytt i 23.0
 
 - **Supabase Cloud Sync + multi-device** – auth (inloggning/konto) + session-hantering; inloggning laddar filbanken från Supabase (metadata + blob), utloggning återställer lokala filer.
 

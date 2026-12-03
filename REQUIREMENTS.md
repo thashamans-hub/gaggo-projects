@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 23.0
+## Nya i 24.0
+
+- **Delbara album & share-roller** – delbara samlingslänkar kan skickas som `viewer` eller `editor`; delade filer bevarar album/mappstruktur vid sparamling.
+
+# Nya i 23.0
 
 - **Supabase Cloud Sync + multi-device** – Supabase-auth (inloggning/konto) med session-hantering; vid inloggning laddas filbanken från molnet (metadata + blob-återställning), vid utloggning återställs den lokala.
 
