@@ -45,7 +45,7 @@ async function test(name, fn) {
   const Z = sandbox.TerrariumZip;
   const ZR = sandbox.TerrariumZipReader;
 
-  console.log('\n🌿 GaGGos Projects 21.0 – tester\n');
+  console.log('\n🌿 GaGGos Projects 22.0 – tester\n');
 
   await test('standardinställningar laddas', () => {
     assert.strictEqual(T.settings.provider, 'tmpfiles');
@@ -252,6 +252,15 @@ async function test(name, fn) {
     assert.strictEqual(T.categoryOf('application/zip', 'paket.zip'), 'archive');
     assert.strictEqual(T.folderForCategory('image'), 'Bilder');
     assert.strictEqual(T.folderForCategory('code'), 'Kod');
+  });
+
+  await test('sparade sökningar sparas och tas bort', () => {
+    T.saveSavedCollections([{ id: 'sc1', name: 'Mitt kod', query: 'kod', filter: 'all' }]);
+    assert.strictEqual(T.getSavedCollections().length, 1);
+    assert.strictEqual(T.getSavedCollections()[0].name, 'Mitt kod');
+    assert.strictEqual(T.getSavedCollections()[0].query, 'kod');
+    T.saveSavedCollections([]);
+    assert.strictEqual(T.getSavedCollections().length, 0);
   });
 
   console.log(`\n${passed} tester godkända, ${failed} misslyckade 🌿\n`);

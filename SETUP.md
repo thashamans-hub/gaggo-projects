@@ -121,7 +121,11 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 21.0
+## 4. Nytt i 22.0
+
+- **Smart collections** – spara aktuell sökning som en namngiven samling (`🧠 Spara sökning`), återanvända den via samlingspanelen.
+
+# 4. Nytt i 21.0
 
 - **Smart auto-organize & auto-tagging** – filer sorteras automatiskt till typbaserade mappar (Bilder, Video, Ljud, Kod, Dokument, Arkiv) och får typtaggar; åtkomst via bulkaktion, kommandopalett eller automatisk körning.
 

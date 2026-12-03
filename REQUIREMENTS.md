@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 21.0
+## Nya i 22.0
+
+- **Smart collections (saved searches)** – spara den aktuella sökningen (query + filter) som en namngiven samling; återanvänd via klick i samlingspanelen eller knappen 🧠 “Spara sökning”.
+
+# Nya i 21.0
 
 - **Smart auto-organize & auto-tagging** – filer sorteras automatiskt till typbaserade mappar (Bilder, Video, Ljud, Kod, Dokument, Arkiv) och får typtaggar; åtkomst via bulkaktion, kommandopalett eller automatisk körning.
 

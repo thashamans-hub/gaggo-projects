@@ -15,6 +15,7 @@
   var LS_RECENT = 'terrarium.recent.v1';
   var LS_PENDING_UPLOADS = 'terrarium.pending-uploads.v1';
   var LS_ALBUMS = 'terrarium.albums.v1';
+  var LS_SAVED = 'terrarium.saved-collections.v1';
   var DB_NAME = 'terrarium-files';
   var STORE = 'files';
 
@@ -768,6 +769,22 @@
     // Egna album (samlingslista med id/namn/färg/ikon).
     getAlbums: function () { return readJSON(LS_ALBUMS, []); },
     saveAlbums: function (list) { writeJSON(LS_ALBUMS, list); return list; },
+
+    // Sparade sökningar (smart collections) med query + filter.
+    getSavedCollections: function () { return readJSON(LS_SAVED, []); },
+    saveSavedCollections: function (list) { writeJSON(LS_SAVED, list); return list; },
+    saveSavedCollection: function (c) {
+      var list = readJSON(LS_SAVED, []);
+      var i = list.findIndex(function (x) { return x.id === c.id; });
+      if (i >= 0) list[i] = c; else list.unshift(c);
+      writeJSON(LS_SAVED, list);
+      return list;
+    },
+    deleteSavedCollection: function (id) {
+      var list = readJSON(LS_SAVED, []).filter(function (x) { return x.id !== id; });
+      writeJSON(LS_SAVED, list);
+      return list;
+    },
 
     // Offline-uppladdningar sparas i IndexedDB + localStorage.
     getPendingUploads: function () { return readJSON(LS_PENDING_UPLOADS, []); },

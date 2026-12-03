@@ -47,6 +47,7 @@
     sharedMode: false,
     visibleLimit: 60,
     albums: [],
+    savedCollections: [],
     contentMatches: null,
     contentToken: 0,
     dragFileId: null
@@ -481,10 +482,55 @@
       html += '<div class="coll-group">Taggar</div>';
       html += tagKeys.map(function (k) { return collButton('tag', k, 'sparkle', '#' + k, tags[k], tagColor(k)); }).join('');
     }
-    if (folderKeys.length === 0 && tagKeys.length === 0) {
+    if (state.savedCollections.length) {
+      html += '<div class="coll-group">Sparade sökningar</div>' +
+        state.savedCollections.map(function (c) {
+          var q = parseQuery(c.query || '');
+          var n = files.filter(function (f) { return matchesQuery(f, q); }).length;
+          var active = state.collection.type === 'saved' && state.collection.value === c.id;
+          var style = ' style="color:' + esc(c.color || 'var(--accent)') + '"';
+          return '<div class="coll-item saved-item ' + (active ? 'active' : '') + '" data-collection="saved" data-value="' + esc(c.id) + '">' +
+            icon('search') + '<span class="coll-name"' + style + '>' + esc(c.name) + '</span><span class="pill">' + n + '</span></div>';
+        }).join('');
+    }
+    if (folderKeys.length === 0 && tagKeys.length === 0 && !state.savedCollections.length) {
       html += '<div class="coll-group">Taggar & mappar</div><div class="collection-empty">Dyk upp när du taggar filer eller laddar upp mappar 🌱</div>';
     }
     wrap.innerHTML = html;
+  }
+
+  function applySavedCollection(id) {
+    var c = state.savedCollections.find(function (x) { return x.id === id; });
+    if (!c) return;
+    state.collection = { type: 'saved', value: id };
+    state.query = c.query || '';
+    state.filter = c.filter || 'all';
+    $('#searchInput') && ($('#searchInput').value = c.query || '');
+    renderFiles();
+    toast('Sökning tillämpad: ' + c.name);
+  }
+
+  function saveCurrentCollection() {
+    var name = window.prompt('Namn på sparad sökning:', 'Söker ' + new Date().toLocaleDateString('sv-SE'));
+    if (!name || !name.trim()) return;
+    var c = {
+      id: (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : 'sc' + Date.now() + Math.random().toString(36).slice(2, 8)),
+      name: name.trim(),
+      query: state.query || '',
+      filter: state.filter || 'all',
+      createdAt: new Date().toISOString()
+    };
+    state.savedCollections = [c].concat(state.savedCollections.filter(function (x) { return x.id !== c.id; }));
+    Store.saveSavedCollections(state.savedCollections);
+    renderCollections();
+    toast('Sökning sparad 🧠');
+  }
+
+  function deleteSavedCollection(id) {
+    state.savedCollections = state.savedCollections.filter(function (x) { return x.id !== id; });
+    Store.saveSavedCollections(state.savedCollections);
+    renderCollections();
+    toast('Sökning borttagen');
   }
 
   /* ---------------- Aktivitet ---------------- */
@@ -2115,6 +2161,7 @@
       return;
     }
     state.albums = Store.getAlbums();
+    state.savedCollections = Store.getSavedCollections();
     applyTheme(); applyWallpaper(); applyWallpaperRotation(); applyBrand(); renderProvider(); renderProjects(); renderTrash(); renderTagColors(); loadGitHubInfo();
     var ab = $('#ambientBtn'); if (ab) ab.classList.toggle('active', !!state.ambient);
     if (!state.autoRenewStarted) { state.autoRenewStarted = true; startAutoRenew(); }
@@ -2225,6 +2272,7 @@
     $('#filterBar') && $('#filterBar').addEventListener('click', function (e) {
       var chip = e.target.closest('.chip'); if (!chip) return; state.filter = chip.dataset.filter; renderFiles();
     });
+    $('#saveSearchBtn') && $('#saveSearchBtn').addEventListener('click', saveCurrentCollection);
     $('#collectionList') && $('#collectionList').addEventListener('dragover', function (e) {
       if (e.target.closest('[data-collection]')) e.preventDefault();
     });
@@ -2257,6 +2305,7 @@
     });
     $('#collectionList') && $('#collectionList').addEventListener('click', function (e) {
       var b = e.target.closest('[data-collection]'); if (!b) return;
+      if (b.dataset.collection === 'saved') { applySavedCollection(b.dataset.value); return; }
       state.collection = { type: b.dataset.collection, value: b.dataset.value || '' };
       renderFiles();
       $('#vault').scrollIntoView({ behavior: 'smooth', block: 'start' });

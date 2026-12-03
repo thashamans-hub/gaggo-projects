@@ -10,13 +10,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=210">
+  <link rel="stylesheet" href="css/styles.css?v=220">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
-  <script src="js/config.js?v=210" defer></script>
-  <script src="js/storage.js?v=210" defer></script>
-  <script src="js/zip.js?v=210" defer></script>
-  <script src="js/zipread.js?v=210" defer></script>
-  <script src="js/app.js?v=210" defer></script>
+  <script src="js/config.js?v=220" defer></script>
+  <script src="js/storage.js?v=220" defer></script>
+  <script src="js/zip.js?v=220" defer></script>
+  <script src="js/zipread.js?v=220" defer></script>
+  <script src="js/app.js?v=220" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#vault">Hoppa till filerna</a>
@@ -220,6 +220,7 @@
           <svg class="ic"><use href="#ic-search"></use></svg>
           <input type="text" id="searchInput" placeholder="Sök… (fuzzy)  tag:work  content:hej  ext:pdf  starred" autocomplete="off">
         </label>
+        <button class="btn btn-ghost" id="saveSearchBtn" type="button" title="Spara den aktuella sökningen som en smart samling">🧠 Spara sökning</button>
         <select class="sort" id="sortSelect" aria-label="Sortera">
           <option value="newest">Nyast först</option>
           <option value="oldest">Äldst först</option>
