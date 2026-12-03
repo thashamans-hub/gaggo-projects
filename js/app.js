@@ -2314,12 +2314,13 @@
     $('#fileGrid') && $('#fileGrid').addEventListener('click', onFileAction);
     $('#searchInput') && $('#searchInput').addEventListener('input', debounce(function (e) {
       state.query = e.target.value;
+      state.visibleLimit = 60;
       var q = parseQuery(state.query);
       if (q.content) runContentSearch(q.content);
       else { state.contentToken++; state.contentMatches = null; renderFiles(); }
     }, 120));
     $('#filterBar') && $('#filterBar').addEventListener('click', function (e) {
-      var chip = e.target.closest('.chip'); if (!chip) return; state.filter = chip.dataset.filter; renderFiles();
+      var chip = e.target.closest('.chip'); if (!chip) return; state.filter = chip.dataset.filter; state.visibleLimit = 60; renderFiles();
     });
     $('#saveSearchBtn') && $('#saveSearchBtn').addEventListener('click', saveCurrentCollection);
     $('#tourNext') && $('#tourNext').addEventListener('click', function () {
@@ -2373,6 +2374,7 @@
       var b = e.target.closest('[data-collection]'); if (!b) return;
       if (b.dataset.collection === 'saved') { applySavedCollection(b.dataset.value); return; }
       state.collection = { type: b.dataset.collection, value: b.dataset.value || '' };
+      state.visibleLimit = 60;
       renderFiles();
       $('#vault').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });

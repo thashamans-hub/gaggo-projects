@@ -43,6 +43,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 🤝 Delbara album | Delbara samlingslänkar med roll (viewer/editor); albumstrukturen bevaras vid sparamling |
 | 🧭 Onboarding | Interaktiv 4-stegs tour på första besök – uppladdning, sök, delning, skydd |
 | ⌨️ Keyboard | Full command center: palette, `/`, `?`, `U`, `Ctrl+A`, `J/K`, `Ctrl+V` |
+| 📦 Skalbarhet | Filvyn återställer visningsgräns vid filter/sök; effektiv stor-databas |
 
 ## 🚀 Kom igång
 

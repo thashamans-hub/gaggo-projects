@@ -121,7 +121,11 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 26.0
+## 4. Nytt i 27.0
+
+- **Skalbarhet** – filvyn återställer visningsgräns (60) vid filter/sök/samlingsändringar.
+
+# 4. Nytt i 26.0
 
 - **Full keyboard command center** – nya kortkommandon: `U`, `Ctrl+A`, `J/K` + utökad shortcut-overlay.
 

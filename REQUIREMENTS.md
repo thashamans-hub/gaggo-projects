@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 26.0
+## Nya i 27.0
+
+- **Skalbarhet** – filvyn återställer visningsgräns (60) vid filter, sök och samling; effektivare hantering av stora samlingar.
+
+# Nya i 26.0
 
 - **Full keyboard command center** – nya kortkommandon: `U` (uppladdning), `Ctrl+A` (markera alla), `J/K` (navigering).
 
