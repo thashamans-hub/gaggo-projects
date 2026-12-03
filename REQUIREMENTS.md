@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 28.0
+## Nya i 30.0
+
+- **Final release** – polish, QA och dokumentation efter stegen 21.0–29.0 (auto-organize, collections, sync, share-roller, onboarding, keyboard, skalbarhet, notes).
+
+# Nya i 28.0
 
 - **Notes & annotations** – anteckningar bevaras nu även i delade samlingar vid sparamling.
 

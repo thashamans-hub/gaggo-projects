@@ -121,7 +121,11 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 28.0
+## 4. Nytt i 30.0
+
+- **Final release** – polish, QA och dokumentation efter stegen 21.0–29.0.
+
+# 4. Nytt i 28.0
 
 - **Notes & annotations** – anteckningar bevaras i delade samlingar vid sparamling.
 
