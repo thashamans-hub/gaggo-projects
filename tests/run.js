@@ -45,7 +45,7 @@ async function test(name, fn) {
   const Z = sandbox.TerrariumZip;
   const ZR = sandbox.TerrariumZipReader;
 
-  console.log('\n🌿 GaGGos Projects 20.0 – tester\n');
+  console.log('\n🌿 GaGGos Projects 21.0 – tester\n');
 
   await test('standardinställningar laddas', () => {
     assert.strictEqual(T.settings.provider, 'tmpfiles');
@@ -224,6 +224,34 @@ async function test(name, fn) {
     assert.strictEqual(T.getAlbums()[0].name, 'Semester');
     T.saveAlbums([]);
     assert.strictEqual(T.getAlbums().length, 0);
+  });
+
+  await test('auto-organize tilldelar typmappar och taggar', async () => {
+    T.clearMetadata();
+    T.importMetadata(JSON.stringify({ files: [
+      { id: 'ao1', name: 'skärmavbild.png', size: 10, type: 'image/png', tags: [], folder: '' },
+      { id: 'ao2', name: 'app.js', size: 10, type: 'text/javascript', tags: [], folder: '' },
+      { id: 'ao3', name: 'redan-borta.mp4', size: 10, type: 'video/mp4', tags: ['video'], folder: 'Video' }
+    ] }));
+    const res = await T.autoOrganize(JSON.parse(T.exportMetadata()).files);
+    assert.strictEqual(res.moved, 2);
+    assert.strictEqual(res.tagged, 2);
+    assert.strictEqual(res.unchanged, 1);
+    const files = JSON.parse(T.exportMetadata()).files;
+    assert.strictEqual(files.find(function (x) { return x.id === 'ao1'; }).folder, 'Bilder');
+    assert.ok(files.find(function (x) { return x.id === 'ao1'; }).tags.includes('bilder'));
+    assert.strictEqual(files.find(function (x) { return x.id === 'ao2'; }).folder, 'Kod');
+    assert.ok(files.find(function (x) { return x.id === 'ao2'; }).tags.includes('kod'));
+    assert.strictEqual(files.find(function (x) { return x.id === 'ao3'; }).folder, 'Video');
+    T.clearMetadata();
+  });
+
+  await test('kategori och mappnamn fungerar', () => {
+    assert.strictEqual(T.categoryOf('image/png', 'x.PNG'), 'image');
+    assert.strictEqual(T.categoryOf('text/javascript', 'app.js'), 'code');
+    assert.strictEqual(T.categoryOf('application/zip', 'paket.zip'), 'archive');
+    assert.strictEqual(T.folderForCategory('image'), 'Bilder');
+    assert.strictEqual(T.folderForCategory('code'), 'Kod');
   });
 
   console.log(`\n${passed} tester godkända, ${failed} misslyckade 🌿\n`);

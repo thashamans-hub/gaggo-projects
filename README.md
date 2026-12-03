@@ -37,6 +37,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 📶 Offline-kö | Filer läggs i IndexedDB och laddas upp automatiskt när anslutningen återvänder |
 | ♿ Tillgänglighet | Skip-länk, fokusfälla i dialoger och paginering för stora samlingar |
 | 🗂️ Egna album | Skapa album med färg/ikon, tilldela filer via bulk eller drag-&-drop |
+| 🧠 Smart auto-organize | Filtyper sorteras automatiskt till mappar (Bilder/Video/Ljud/Kod/…) + läggs till typtaggar |
 
 ## 🚀 Kom igång
 
@@ -46,7 +47,7 @@ cd site
 node serve.js 8080     # http://localhost:8080
 
 # Testa
-npm test               # 16 tester, 0 beroenden
+npm test               # 20 tester, 0 beroenden
 ```
 
 Eller ladda ner färdig ZIP från skrivbordet/`INSTALL.md` och dra in den på [Netlify Drop](https://app.netlify.com/drop).

@@ -225,20 +225,20 @@
     return html.join('');
   }
 
-  function suggestTags(f) {
-    var out = [], n = String(f.name || '').toLowerCase(), c = category(f.type, f.name);
-    if (c === 'image') out.push('bilder');
-    if (c === 'video') out.push('video');
-    if (c === 'audio') out.push('ljud');
-    if (c === 'code') out.push('kod');
-    if (c === 'doc') out.push('dokument');
-    if (c === 'archive') out.push('arkiv');
-    if (/screen|skärm|shot|capture/.test(n)) out.push('skärmdump');
-    if (/rapport|report/.test(n)) out.push('rapport');
-    if (/backup|säkerhet/.test(n)) out.push('backup');
-    var year = new Date(f.createdAt).getFullYear();
-    if (year) out.push(String(year));
-    return out.filter(function (t, i) { return out.indexOf(t) === i; });
+  function suggestTags(f) { return Store.suggestTags(f); }
+
+  function autoOrganize(list) {
+    var files = list || state.files;
+    if (!files || !files.length) { toast('Inga filer att organisera', 'err'); return Promise.resolve({ moved: 0, tagged: 0, unchanged: 0, count: 0 }); }
+    return Store.autoOrganize(files).then(function (r) {
+      if (r.count) { renderFiles(); renderStats(); Store.logActivity('autoorg', r.moved + ' filer organiserade'); }
+      var msg;
+      if (r.moved) msg = r.moved + ' filer organiserade i nya mappar 📦';
+      else if (r.tagged) msg = r.tagged + ' filer fick typtaggar 🏷️';
+      else msg = 'Allt var redan organiserat ✨';
+      toast(msg);
+      return r;
+    });
   }
 
   function autoTagAll() {
@@ -259,17 +259,7 @@
     Store.logActivity('tags', 'auto: ' + total + ' taggar');
   }
 
-  function category(type, name) {
-    var t = String(type || '').toLowerCase();
-    var n = String(name || '').toLowerCase();
-    if (t.indexOf('image/') === 0 || /\.(png|jpe?g|gif|webp|svg|avif|heic)$/.test(n)) return 'image';
-    if (t.indexOf('video/') === 0 || /\.(mp4|mov|webm|mkv|avi)$/.test(n)) return 'video';
-    if (t.indexOf('audio/') === 0 || /\.(mp3|wav|ogg|m4a|flac)$/.test(n)) return 'audio';
-    if (/\.(zip|rar|7z|tar|gz)$/.test(n) || t.indexOf('zip') >= 0) return 'archive';
-    if (/\.(js|ts|jsx|tsx|html|css|json|md|py|rs|go|java|swift|kt|sh|yml|yaml|xml)$/.test(n)) return 'code';
-    if (/\.(pdf|doc|docx|txt|rtf|xls|xlsx|ppt|pptx|csv)$/.test(n) || t.indexOf('pdf') >= 0) return 'doc';
-    return 'other';
-  }
+  function category(type, name) { return Store.categoryOf(type, name); }
   var CAT_LABEL = { all: 'Alla', image: 'Bilder', video: 'Video', audio: 'Ljud', archive: 'Arkiv', code: 'Kod', doc: 'Dokument', other: 'Övrigt', starred: 'Stjärnor' };
   var CAT_ICON = { image: 'image', video: 'video', audio: 'music', archive: 'archive', code: 'code', doc: 'file', other: 'file' };
   var LEVELS = ['Ägg', 'Baby Gecko', 'Terrariepionjär', 'Swamp Ranger', 'Lizard Legend', 'Kronreptil', '230-Sage', 'Canopy God'];
@@ -1892,6 +1882,7 @@
       { name: 'Gå till filerna', icon: 'files', run: function () { $('#vault').scrollIntoView({ behavior: 'smooth' }); } },
       { name: 'Gå till projekten', icon: 'leaf', run: function () { $('#projects').scrollIntoView({ behavior: 'smooth' }); } },
       { name: 'Ladda ner alla som ZIP', icon: 'archive', run: function () { exportZip(state.files); } },
+      { name: 'Auto-organize alla filer', icon: 'folder', run: function () { autoOrganize(state.files); } },
       { name: 'Visa aktivitetshistorik', icon: 'activity', run: function () { renderActivity(); openModal('activityModal'); } },
       { name: 'Rensa samlingsfilter', icon: 'sparkle', run: function () { state.collection = { type: 'all', value: '' }; renderFiles(); } },
       { name: 'Visa insikter', icon: 'chart', run: function () { renderInsights(); openModal('insightsModal'); } },
@@ -2405,6 +2396,7 @@
         return;
       }
       if (a === 'album') { bulkAlbum(); return; }
+      if (a === 'autoorg') { autoOrganize(files); return; }
       if (a === 'tags') {
         state.bulkTagIds = files.map(function (f) { return f.id; });
         var target = $('#tagTargetText');

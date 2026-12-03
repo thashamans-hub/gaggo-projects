@@ -121,7 +121,11 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 20.0
+## 4. Nytt i 21.0
+
+- **Smart auto-organize & auto-tagging** – filer sorteras automatiskt till typbaserade mappar (Bilder, Video, Ljud, Kod, Dokument, Arkiv) och får typtaggar; åtkomst via bulkaktion, kommandopalett eller automatisk körning.
+
+# 4. Nytt i 20.0
 
 - **Egna album** – skapa, färglägg och ikonmärk album i dialogen “Hantera album”; lägg till filer via markering eller drag-&-drop.
 

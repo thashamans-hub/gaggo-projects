@@ -72,6 +72,40 @@
     return (i === 0 ? n : n.toFixed(n < 10 ? 1 : 0)) + ' ' + units[i];
   }
 
+  /* ---------- Smart kategorisering & auto-organize ---------- */
+  function categoryOf(type, name) {
+    var t = String(type || '').toLowerCase();
+    var n = String(name || '').toLowerCase();
+    if (t.indexOf('image/') === 0 || /\.(png|jpe?g|gif|webp|svg|avif|heic)$/.test(n)) return 'image';
+    if (t.indexOf('video/') === 0 || /\.(mp4|mov|webm|mkv|avi)$/.test(n)) return 'video';
+    if (t.indexOf('audio/') === 0 || /\.(mp3|wav|ogg|m4a|flac)$/.test(n)) return 'audio';
+    if (/\.(zip|rar|7z|tar|gz)$/.test(n) || t.indexOf('zip') >= 0) return 'archive';
+    if (/\.(js|ts|jsx|tsx|html|css|json|md|py|rs|go|java|swift|kt|sh|yml|yaml|xml)$/.test(n)) return 'code';
+    if (/\.(pdf|doc|docx|txt|rtf|xls|xlsx|ppt|pptx|csv)$/.test(n) || t.indexOf('pdf') >= 0) return 'doc';
+    return 'other';
+  }
+
+  function folderForCategory(cat) {
+    var map = { image: 'Bilder', video: 'Video', audio: 'Ljud', code: 'Kod', doc: 'Dokument', archive: 'Arkiv', other: 'Övrigt' };
+    return map[cat] || 'Övrigt';
+  }
+
+  function suggestTagsFor(f) {
+    var out = [], n = String(f.name || '').toLowerCase(), c = categoryOf(f.type, f.name);
+    if (c === 'image') out.push('bilder');
+    if (c === 'video') out.push('video');
+    if (c === 'audio') out.push('ljud');
+    if (c === 'code') out.push('kod');
+    if (c === 'doc') out.push('dokument');
+    if (c === 'archive') out.push('arkiv');
+    if (/screen|skärm|shot|capture/.test(n)) out.push('skärmdump');
+    if (/rapport|report/.test(n)) out.push('rapport');
+    if (/backup|säkerhet/.test(n)) out.push('backup');
+    var year = new Date(f.createdAt).getFullYear();
+    if (year) out.push(String(year));
+    return out.filter(function (t, i) { return out.indexOf(t) === i; });
+  }
+
   function localFiles() { return readJSON(LS_FILES, []); }
   function saveLocalFiles(list) { writeJSON(LS_FILES, list); }
 
@@ -609,6 +643,38 @@
       }
       if (id === 'catbox' && !catboxReady) id = 'tmpfiles';
       return adapters[id] || TmpFilesAdapter;
+    },
+
+    categoryOf: categoryOf,
+    folderForCategory: folderForCategory,
+    suggestTags: suggestTagsFor,
+
+    // Smart auto-organize: tilldela filer en typbaserad mapp + lägg till
+    // saknade typtaggar. Returnerar { moved, tagged, unchanged, count }.
+    autoOrganize: function (files) {
+      var source = Array.isArray(files) ? files : localFiles();
+      var moved = 0, tagged = 0, unchanged = 0;
+      var dirty = [];
+      source.forEach(function (f) {
+        if (!f || !f.id) return;
+        var cat = categoryOf(f.type, f.name);
+        var want = folderForCategory(cat);
+        var wantTags = suggestTagsFor(f).map(function (t) { return String(t).toLowerCase(); });
+        var haveTags = (f.tags || []).map(function (t) { return String(t).toLowerCase(); });
+        var adds = wantTags.filter(function (t) { return t && haveTags.indexOf(t) < 0; });
+        if (String(f.folder || '').trim() === want && !adds.length) { unchanged++; return; }
+        if (String(f.folder || '').trim() !== want) moved++;
+        f.folder = want;
+        if (adds.length) {
+          f.tags = (f.tags || []).slice();
+          adds.forEach(function (t) { if (f.tags.map(String).indexOf(t) < 0) f.tags.push(t); });
+          tagged++;
+        }
+        dirty.push(f);
+      });
+      return Promise.all(dirty.map(function (f) { return Store.updateMeta(f); })).then(function () {
+        return { moved: moved, tagged: tagged, unchanged: unchanged, count: dirty.length };
+      });
     },
 
     // Flytta metadata mellan adaptrar (t.ex. lokal demo -> moln)

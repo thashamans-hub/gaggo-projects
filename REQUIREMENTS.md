@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 20.0
+## Nya i 21.0
+
+- **Smart auto-organize & auto-tagging** – filer sorteras automatiskt till typbaserade mappar (Bilder, Video, Ljud, Kod, Dokument, Arkiv) och får typtaggar; åtkomst via bulkaktion, kommandopalett eller automatisk körning.
+
+# Nya i 20.0
 - **Egna album** sparas i localStorage: namn, färg och ikon redigeras i en egen dialog; filer tilldelas via bulk eller drag till album-samlingen.
 
 ## Nya i 19.0
