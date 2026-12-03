@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 24.0
+## Nya i 25.0
+
+- **Onboarding-tour** – interaktiv förslag (4 steg) för nya användare: uppladdning, sök, delning och skydd/offline.
+
+# Nya i 24.0
 
 - **Delbara album & share-roller** – delbara samlingslänkar kan skickas som `viewer` eller `editor`; delade filer bevarar album/mappstruktur vid sparamling.
 

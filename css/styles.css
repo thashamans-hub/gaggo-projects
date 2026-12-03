@@ -290,6 +290,9 @@ footer { border-top:1px solid var(--line); margin-top:40px; padding:28px 0 40px;
 .modal.open { display:flex; }
 .modal-box { width:min(620px,100%); max-height:88vh; overflow:auto; border-radius:22px; background:linear-gradient(160deg, rgba(16,34,23,.98), rgba(8,18,12,.98)); border:1px solid var(--line-strong); box-shadow:var(--shadow); animation:pop .22s both; }
 @keyframes pop { from { opacity:0; transform:translateY(14px) scale(.98); } }
+.tour-dots { display:flex; gap:8px; justify-content:center; margin-top:18px; }
+.tour-dots button { width:9px; height:9px; border-radius:50%; border:1px solid var(--line-strong); background:none; cursor:pointer; padding:0; }
+.tour-dots button.active { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px rgba(var(--accent-rgb),.5); }
 .modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 24px 14px; border-bottom:1px solid var(--line); }
 .modal-head h2 { margin:0; font-size:1.25rem; letter-spacing:-.03em; }
 .modal-body { padding:22px 24px; }

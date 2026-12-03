@@ -50,7 +50,9 @@
     savedCollections: [],
     contentMatches: null,
     contentToken: 0,
-    dragFileId: null
+    dragFileId: null,
+    tourStep: 0,
+    tourOpen: false
   };
 
   var $ = function (s, root) { return (root || document).querySelector(s); };
@@ -301,6 +303,24 @@
     }
   }
   function closeAllModals() { $$('.modal.open').forEach(function (m) { closeModal(m.id); }); }
+
+  /* ---------------- Onboarding-tour ---------------- */
+  var TOUR_STEPS = [
+    { icon: 'upload', title: 'Lägg dina filer i terrariet', text: 'Dra & slippa filer, bilder, kod eller ljud – allt du någonsin behöver för projektet.' },
+    { icon: 'search', title: 'Hitta precis', text: 'Sök med fuzzy-matchning, taggar, mappar och operatorer – senaste först.' },
+    { icon: 'link', title: 'Dela & spara', text: 'Skapa delbara samlingslänkar med QR-kod eller klistra in filer från urklippet.' },
+    { icon: 'cloud', title: 'Skydd & offline', text: 'Backup via ZIP, offline-kö och smart auto-organize – allt med en klick.' }
+  ];
+  function openTour() { state.tourOpen = true; state.tourStep = 0; renderTour(); }
+  function closeTour() { state.tourOpen = false; closeModal('tourModal'); }
+  function renderTour() {
+    if (!state.tourOpen) return;
+    var s = TOUR_STEPS[state.tourStep] || TOUR_STEPS[0];
+    var body = $('#tourStep');
+    if (body) body.innerHTML = '<div style="text-align:center;padding:10px 0 4px"><div class="drop-icon" style="margin:0 auto 14px">' + icon(s.icon) + '</div><h3 style="margin:0 0 8px;font-size:1.3rem">' + esc(s.title) + '</h3><p style="color:var(--muted);margin:0;font-size:.92rem;line-height:1.55">' + esc(s.text) + '</p></div>';
+    var dots = $('#tourDots');
+    if (dots) dots.innerHTML = TOUR_STEPS.map(function (t, i) { return '<button type="button" data-tour-i="' + i + '" class="' + (i === state.tourStep ? 'active' : '') + '" aria-label="Steg ' + (i + 1) + '"></button>'; }).join('');
+  }
 
   /* ---------------- Tema ---------------- */
   function hexToRgb(hex) {
@@ -2172,6 +2192,7 @@
     var ab = $('#ambientBtn'); if (ab) ab.classList.toggle('active', !!state.ambient);
     if (!state.autoRenewStarted) { state.autoRenewStarted = true; startAutoRenew(); }
     processPendingUploads();
+    if (!Store.getTourDone()) openTour();
     Store.onAuthStateChange(function (event, session) {
       if (event === 'SIGNED_IN' && session) {
         toast('Välkommen till din terrarium ☁️');
@@ -2301,6 +2322,16 @@
       var chip = e.target.closest('.chip'); if (!chip) return; state.filter = chip.dataset.filter; renderFiles();
     });
     $('#saveSearchBtn') && $('#saveSearchBtn').addEventListener('click', saveCurrentCollection);
+    $('#tourNext') && $('#tourNext').addEventListener('click', function () {
+      if (state.tourStep < TOUR_STEPS.length - 1) { state.tourStep++; renderTour(); }
+      else { closeTour(); Store.setTourDone(true); toast('Terrariet öppnat 🌿'); }
+    });
+    $('#tourPrev') && $('#tourPrev').addEventListener('click', function () { if (state.tourStep > 0) { state.tourStep--; renderTour(); } });
+    $('#tourDone') && $('#tourDone').addEventListener('click', function () { closeTour(); Store.setTourDone(true); toast('Terrariet öppnat 🌿'); });
+    $('#tourDots') && $('#tourDots').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tour-i]'); if (!b) return;
+      state.tourStep = Number(b.dataset.tourI); renderTour();
+    });
     $('#supaSignIn') && $('#supaSignIn').addEventListener('click', function () {
       var email = ($('#supaEmail') && $('#supaEmail').value || '').trim();
       var pass = ($('#supaPassword') && $('#supaPassword').value || '');

@@ -10,13 +10,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=240">
+  <link rel="stylesheet" href="css/styles.css?v=250">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
-  <script src="js/config.js?v=240" defer></script>
-  <script src="js/storage.js?v=240" defer></script>
-  <script src="js/zip.js?v=240" defer></script>
-  <script src="js/zipread.js?v=240" defer></script>
-  <script src="js/app.js?v=240" defer></script>
+  <script src="js/config.js?v=250" defer></script>
+  <script src="js/storage.js?v=250" defer></script>
+  <script src="js/zip.js?v=250" defer></script>
+  <script src="js/zipread.js?v=250" defer></script>
+  <script src="js/app.js?v=250" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#vault">Hoppa till filerna</a>
@@ -513,6 +513,21 @@
   </div>
 
   <!-- SHORTCUTS -->
+  <div class="modal" id="tourModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-box" style="width:min(520px,100%)">
+      <div class="modal-head"><h2 id="tourTitle">🌿 Välkommen till din terrarium</h2><button class="icon-btn" data-close-modal aria-label="Stäng"><svg class="ic"><use href="#ic-close"></use></svg></button></div>
+      <div class="modal-body">
+        <div id="tourStep"></div>
+        <div class="tour-dots" id="tourDots"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="tourPrev" type="button">Föregående</button>
+        <button class="btn btn-primary" id="tourNext" type="button">Nästa</button>
+        <button class="btn btn-ghost" id="tourDone" type="button">Klart 🦎</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="shortcutsModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-box">
       <div class="modal-head"><h2>⌨️ Kortkommandon</h2><button class="icon-btn" data-close-modal aria-label="Stäng"><svg class="ic"><use href="#ic-close"></use></svg></button></div>

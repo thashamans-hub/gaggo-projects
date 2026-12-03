@@ -121,7 +121,11 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 24.0
+## 4. Nytt i 25.0
+
+- **Onboarding-tour** – interaktiv 4-stegs guide (uppladdning, sök, delning, skydd/offline) med auto-open på första besök.
+
+# 4. Nytt i 24.0
 
 - **Delbara album & share-roller** – delbara samlingslänkar med roll (viewer/editor); delade filer bevarar album och mappstruktur vid sparamling.
 

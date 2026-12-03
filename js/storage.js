@@ -13,6 +13,7 @@
   var LS_ACHIEVEMENTS = 'terrarium.achievements.v1';
   var LS_TRASH = 'terrarium.trash.v1';
   var LS_RECENT = 'terrarium.recent.v1';
+  var LS_TOUR = 'terrarium.tour.v1';
   var LS_PENDING_UPLOADS = 'terrarium.pending-uploads.v1';
   var LS_ALBUMS = 'terrarium.albums.v1';
   var LS_SAVED = 'terrarium.saved-collections.v1';
@@ -866,6 +867,10 @@
       list.unshift(name);
       writeJSON(LS_RECENT, list.slice(0, 6));
     },
+
+    // Onboarding-tour (first run).
+    getTourDone: function () { return readJSON(LS_TOUR, false); },
+    setTourDone: function (v) { writeJSON(LS_TOUR, !!v); return !!v; },
 
     // Uppdatera en metadata-post (stjärnmärkning etc.) lokalt och i molnet.
     updateMeta: function (meta) {

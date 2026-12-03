@@ -41,6 +41,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 🧠 Smart collections | Spara och återanvänd sökningar som namngivna smarta samlingar |
 | ☁️ Molnsynk | Supabase-auth + multi-device: samma konto, samma terrarium, alla enheter |
 | 🤝 Delbara album | Delbara samlingslänkar med roll (viewer/editor); albumstrukturen bevaras vid sparamling |
+| 🧭 Onboarding | Interaktiv 4-stegs tour på första besök – uppladdning, sök, delning, skydd |
 
 ## 🚀 Kom igång
 
