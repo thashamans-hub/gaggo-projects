@@ -42,6 +42,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | ☁️ Molnsynk | Supabase-auth + multi-device: samma konto, samma terrarium, alla enheter |
 | 🤝 Delbara album | Delbara samlingslänkar med roll (viewer/editor); albumstrukturen bevaras vid sparamling |
 | 🧭 Onboarding | Interaktiv 4-stegs tour på första besök – uppladdning, sök, delning, skydd |
+| ⌨️ Keyboard | Full command center: palette, `/`, `?`, `U`, `Ctrl+A`, `J/K`, `Ctrl+V` |
 
 ## 🚀 Kom igång
 

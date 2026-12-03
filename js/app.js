@@ -2719,6 +2719,7 @@
       if (e.key === '/' ) { e.preventDefault(); $('#searchInput') && $('#searchInput').focus(); }
       if (e.key === '?' || (e.shiftKey && e.key === '/')) { e.preventDefault(); openModal('shortcutsModal'); }
       if (e.key === 'v' || e.key === 'V') toggleView();
+      if (e.key === 'u' || e.key === 'U') { e.preventDefault(); $('#fileInput') && $('#fileInput').click(); }
       if (e.key === 'z' || e.key === 'Z') toggleZen();
       if (state.previewId) {
         if (e.key === 'ArrowLeft') previewNav(-1);
