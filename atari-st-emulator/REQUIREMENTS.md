@@ -1,46 +1,36 @@
 # Requirements — Retro Emulator Hub Pro
 
 ## Runtime
-
-- **Webbläsare:** Modern Chromium/Edge/Chrome/Firefox (senaste version rekommenderas).
-- **Lokal HTTP-server:** Krävs (ROM/asset-laddning via XHR/fetch; `file://` fungerar inte).
+- **Webbläsare:** Modern Chromium/Edge/Chrome/Firefox.
+- **Lokal HTTP-server:** Krävs (`file://` fungerar inte).
 - **JavaScript:** Aktiverat.
-- **Ljud:** Atari ST-ljud kräver användargest (klicka “Ljud på”).
-- **Internet (valfritt):** Krävs för panelen “Fler system (EmulatorJS)”, som laddar kärnor från CDN vid start.
+- **Ljud:** Kräver användargest (Atari ST “Ljud på”, NES-ljudknapp, CHIP-8 ljud vid interaktion).
+- **Internet (valfritt):** För “Fler system (EmulatorJS)” som laddar kärnor från CDN.
 
 ## System
-
 - **OS:** Windows/macOS/Linux.
 - **RAM:** 4 GB+ rekommenderat (8 GB+ för tyngre EmulatorJS-system).
-- **CPU:** Modern dual-core eller bättre.
 - **Valfritt:** Gamepad (Gamepad API), touch-skärm.
 
 ## Kör lokalt
-
 ```bash
 cd atari-st-emulator
 python -m http.server 8000
 # öppna http://localhost:8000
 ```
 
-Alternativ: `npx serve .`
-
 ## Inkluderade emulatorer
-
-| System | Kärna | Format | Licens/anteckning |
+| System | Kärna | Format | Notis |
 |---|---|---|---|
-| Atari ST | EstyJS + EmuTOS 192K | .st, .msa, .zip, .sts | EstyJS GPL-2.0 |
-| NES | jsnes | .nes | jsnes Apache-2.0 |
-| CHIP-8 | Inbyggd (denna app) | .ch8, .c8, .rom | Inbyggd |
-| Fler system | EmulatorJS (CDN) | Beror på system | Extern laddning vid start |
+| Atari ST | EstyJS + EmuTOS 192K | .st, .msa, .zip, .sts | Auto-reset toggle |
+| NES | jsnes | .nes | Ljud-toggle |
+| CHIP-8 | Inbyggd | .ch8, .c8, .rom | Demo + beep |
+| Fler system | EmulatorJS (CDN) | Beror på system | Kräver internet |
 
-## PWA / Offline
-
-- `manifest.webmanifest` + `sw.js` cachar app-shell (statiska filer).
-- Användarfiler/ROM:ar cachas inte som bibliotek.
-- EmulatorJS-panelen kräver nätverk för att hämta kärnor/data.
+## Inställningar & data
+- Inställningar och senaste-filer lagras i `localStorage`.
+- Export/import/återställ finns i Om-modal.
 
 ## Säkerhet & juridik
-
 - Inga kommersiella ROM:ar eller spel distribueras.
 - Använd endast lagliga filer du äger.

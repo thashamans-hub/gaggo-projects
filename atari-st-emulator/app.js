@@ -32,6 +32,20 @@
     $("closeAbout").addEventListener("click", () => { about.hidden = true; });
     about.addEventListener("click", (e) => { if (e.target === about) about.hidden = true; });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+
+    const keys = [SETTINGS_KEY, RECENT_KEY, "nes-recent", "chip8-recent", "ejs-last"];
+    $("exportSettings").addEventListener("click", () => {
+      const data = {}; keys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) data[k] = v; });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "retro-hub-settings.json"; a.click();
+    });
+    $("importSettingsBtn").addEventListener("click", () => $("importSettingsFile").click());
+    $("importSettingsFile").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { try { const data = JSON.parse(r.result); Object.keys(data).forEach(k => localStorage.setItem(k, data[k])); location.reload(); } catch { alert("Ogiltig inställningsfil."); } };
+      r.readAsText(f); e.target.value = "";
+    });
+    $("resetSettings").addEventListener("click", () => { keys.forEach(k => localStorage.removeItem(k)); location.reload(); });
   }
 
   // ---------- Atari ST ----------
@@ -57,8 +71,8 @@
       const ext = getExt(file.name);
       try {
         if (ext === ".sts") { estyjs.openSnapshotFile(file); setStatus(`Snapshot laddad: ${file.name}`, "ok"); }
-        else if (ext === ".st" || ext === ".msa") { estyjs.openFloppyFile(drive, file); drives[drive] = file.name; updateDriveStatus(); setStatus(`Drive ${drive}: ${file.name}`, "ok"); saveRecent(file.name); }
-        else if (ext === ".zip") { estyjs.openZipFile(drive, file); drives[drive] = file.name; updateDriveStatus(); setStatus(`ZIP laddad i Drive ${drive}: ${file.name}`, "ok"); saveRecent(file.name); }
+        else if (ext === ".st" || ext === ".msa") { estyjs.openFloppyFile(drive, file); drives[drive] = file.name; updateDriveStatus(); setStatus(`Drive ${drive}: ${file.name}`, "ok"); saveRecent(file.name); if ($("autoResetDisk").checked) { setTimeout(()=>{ try{ estyjs.reset(); setStatus(`Drive ${drive}: ${file.name} (auto-reset)`, "ok"); }catch(e){} }, 300); } }
+        else if (ext === ".zip") { estyjs.openZipFile(drive, file); drives[drive] = file.name; updateDriveStatus(); setStatus(`ZIP laddad i Drive ${drive}: ${file.name}`, "ok"); saveRecent(file.name); if ($("autoResetDisk").checked) { setTimeout(()=>{ try{ estyjs.reset(); setStatus(`Drive ${drive}: ${file.name} (auto-reset)`, "ok"); }catch(e){} }, 300); } }
         else setStatus(`Filtypen stöds inte: ${ext || "okänd"}`, "err");
       } catch (err) { console.error(err); setStatus(`Kunde inte öppna filen: ${file.name}`, "err"); }
     }
@@ -118,7 +132,8 @@
     if (typeof s.ram==="boolean") $("ram").checked=s.ram;
     if (typeof s.crt==="boolean") $("crt").checked=s.crt;
     if (typeof s.scale==="string") $("scaleMode").value=s.scale;
-    function persist() { saveSettings({ joystick:$("joystick").checked, frameskip:$("frameskip").checked, ram:$("ram").checked, crt:$("crt").checked, scale:$("scaleMode").value }); }
+    if (typeof s.autoResetDisk==="boolean") $("autoResetDisk").checked=s.autoResetDisk;
+    function persist() { saveSettings({ joystick:$("joystick").checked, frameskip:$("frameskip").checked, ram:$("ram").checked, crt:$("crt").checked, scale:$("scaleMode").value, autoResetDisk:$("autoResetDisk").checked }); }
 
     // Wire
     fileA.addEventListener("change", e=>{ const f=e.target.files&&e.target.files[0]; loadFileToDrive(f,"A"); e.target.value=""; });
@@ -142,6 +157,7 @@
     $("frameskip").addEventListener("change",e=>{ estyjs.setFrameskip(e.target.checked); persist(); });
     $("ram").addEventListener("change",e=>{ try{ estyjs.setMemory(e.target.checked); setStatus(e.target.checked?"1 MB RAM.":"512 KB RAM.","ok"); persist(); }catch(err){console.error(err);} });
     $("crt").addEventListener("change",e=>{ scanlines.classList.toggle("on", e.target.checked); persist(); });
+    $("autoResetDisk").addEventListener("change",()=>persist());
     $("scaleMode").addEventListener("change",e=>{ applyScale(e.target.value); persist(); });
     $("clearRecent").addEventListener("click",()=>{ localStorage.removeItem(RECENT_KEY); renderRecent(); });
     document.addEventListener("keydown",e=>{ const tag=(e.target&&e.target.tagName||"").toLowerCase(); if(tag==="input"||tag==="select"||tag==="textarea") return; if(e.altKey&&(e.key==="p"||e.key==="P")){e.preventDefault();$("btnPause").click();} if(e.altKey&&(e.key==="r"||e.key==="R")){e.preventDefault();$("btnReset").click();} if(e.altKey&&(e.key==="s"||e.key==="S")){e.preventDefault();downloadScreenshot();} });
@@ -165,8 +181,14 @@
     const canvas = $("nesCanvas"); const ctx = canvas.getContext("2d");
     const img = ctx.createImageData(256,240); const buf32 = new Uint32Array(img.data.buffer);
     let nes = null, running = false, paused = false, raf = null, last = performance.now(), frames=0;
+    let audioCtx=null, scriptNode=null, audioL=[], audioR=[], nesSoundOn=false;
 
     function setNesStatus(t) { $("nesStatus").textContent = t; }
+    const NES_RECENT='nes-recent';
+    function renderNesRecent(){ const ul=$('nesRecent'); if(!ul) return; let items=[]; try{items=JSON.parse(localStorage.getItem(NES_RECENT)||'[]')}catch{} ul.innerHTML=''; if(!items.length){ul.innerHTML='<li class="empty">Inga filer ännu</li>';return;} items.forEach(n=>{const li=document.createElement('li');li.textContent=n;li.title=n;ul.appendChild(li);}); }
+    function saveNesRecent(n){ let items=[]; try{items=JSON.parse(localStorage.getItem(NES_RECENT)||'[]')}catch{} items=[n,...items.filter(x=>x!==n)].slice(0,8); localStorage.setItem(NES_RECENT,JSON.stringify(items)); renderNesRecent(); }
+    $("nesClearRecent").addEventListener("click",()=>{localStorage.removeItem(NES_RECENT);renderNesRecent();});
+    renderNesRecent();
     function ensure() {
       if (nes) return nes;
       nes = new jsnes.NES({
@@ -174,7 +196,7 @@
           for (let i = 0; i < 256 * 240; i++) buf32[i] = 0xFF000000 | frameBuffer[i];
           ctx.putImageData(img, 0, 0);
         },
-        onAudioSample: function() {}
+        onAudioSample: function(l, r) { if (nesSoundOn) { audioL.push(l); audioR.push(r); } }
       });
       return nes;
     }
@@ -185,6 +207,19 @@
     }
     function start() { if (running) return; running = true; paused = false; raf = requestAnimationFrame(loop); }
     function stop() { running = false; if (raf) cancelAnimationFrame(raf); }
+    function ensureAudio() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      audioCtx = new AC({ sampleRate: 44100 });
+      scriptNode = audioCtx.createScriptProcessor(1024, 0, 2);
+      scriptNode.onaudioprocess = (e) => {
+        const outL = e.outputBuffer.getChannelData(0), outR = e.outputBuffer.getChannelData(1);
+        for (let i=0;i<outL.length;i++){ outL[i]=audioL.length?audioL.shift():0; outR[i]=audioR.length?audioR.shift():0; }
+        if (audioL.length>4096){ audioL.splice(0,audioL.length-2048); audioR.splice(0,audioR.length-2048); }
+      };
+      scriptNode.connect(audioCtx.destination);
+    }
+    $("nesSound").addEventListener("click",()=>{ ensureAudio(); nesSoundOn=!nesSoundOn; if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); $("nesSound").textContent=nesSoundOn?"Ljud av":"Ljud på"; setNesStatus(nesSoundOn?"NES-ljud på.":"NES-ljud av."); });
 
     function loadROM(file) {
       const reader = new FileReader();
@@ -192,7 +227,7 @@
         try {
           const arr = new Uint8Array(reader.result);
           let bin = ""; for (let i=0;i<arr.length;i++) bin += String.fromCharCode(arr[i]);
-          ensure(); nes.loadROM(bin); start(); setNesStatus(`Kör: ${file.name}`);
+          ensure(); nes.loadROM(bin); start(); setNesStatus(`Kör: ${file.name}`); saveNesRecent(file.name);
         } catch(e) { console.error(e); setNesStatus("Kunde inte ladda ROM."); }
       };
       reader.readAsArrayBuffer(file);
@@ -214,12 +249,21 @@
   function initChip8() {
     const canvas = $("chip8Canvas"); canvas.width = 640; canvas.height = 320;
     const chip = new window.Chip8(canvas);
+    let audioCtx=null, osc=null, gain=null;
+    function ensureAudio(){ if(audioCtx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; audioCtx=new AC(); gain=audioCtx.createGain(); gain.gain.value=0; osc=audioCtx.createOscillator(); osc.type='square'; osc.frequency.value=440; osc.connect(gain).connect(audioCtx.destination); osc.start(); }
+    chip.onSound = (on)=>{ if(!audioCtx) return; if(audioCtx.state==='suspended') audioCtx.resume(); gain.gain.value = on ? 0.03 : 0; };
     chip.start();
     function setStatus(t){ $("chip8Status").textContent=t; }
+    const C8_RECENT='chip8-recent';
+    function renderC8Recent(){ const ul=$('chip8Recent'); if(!ul) return; let items=[]; try{items=JSON.parse(localStorage.getItem(C8_RECENT)||'[]')}catch{} ul.innerHTML=''; if(!items.length){ul.innerHTML='<li class="empty">Inga filer ännu</li>';return;} items.forEach(n=>{const li=document.createElement('li');li.textContent=n;li.title=n;ul.appendChild(li);}); }
+    function saveC8Recent(n){ let items=[]; try{items=JSON.parse(localStorage.getItem(C8_RECENT)||'[]')}catch{} items=[n,...items.filter(x=>x!==n)].slice(0,8); localStorage.setItem(C8_RECENT,JSON.stringify(items)); renderC8Recent(); }
+    $("chip8ClearRecent").addEventListener("click",()=>{localStorage.removeItem(C8_RECENT);renderC8Recent();});
+    renderC8Recent();
 
     function loadFile(file) {
+      ensureAudio();
       const r = new FileReader();
-      r.onload = () => { try { chip.load(r.result); chip.start(); setStatus(`Kör: ${file.name}`); } catch(e){ console.error(e); setStatus("Kunde inte ladda program."); } };
+      r.onload = () => { try { chip.load(r.result); chip.start(); setStatus(`Kör: ${file.name}`); saveC8Recent(file.name); } catch(e){ console.error(e); setStatus("Kunde inte ladda program."); } };
       r.readAsArrayBuffer(file);
     }
     $("chip8File").addEventListener("change", e=>{ const f=e.target.files&&e.target.files[0]; if(f) loadFile(f); e.target.value=""; });
@@ -229,7 +273,7 @@
     $("chip8Pause").addEventListener("click",()=>{ const running=chip.pauseResume(); $("chip8Pause").textContent=running?"Pausa":"Fortsätt"; setStatus(running?"Kör.":"Pausad."); });
     $("chip8Fullscreen").addEventListener("click",()=>{ if(!document.fullscreenElement) canvas.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
     $("chip8Demo").addEventListener("click",()=>{
-      // Small public-domain CHIP-8 test/demo (IBM logo style test ROM, base64)
+      ensureAudio();
       const b64="00E0A22A600C6108D01F7009A239D01FA23CD01F640060F0D01FA24AD01F7208A234D01FA23ED01F6060F0D01FA246D01F7208A240D01F7040F2D01FA24CD01FA24ED01F7010F2D01F1218";
       const bytes=new Uint8Array(b64.match(/.{1,2}/g).map(h=>parseInt(h,16)));
       chip.load(bytes.buffer); chip.start(); setStatus("Kör: Inbyggd demo (test-ROM).");
@@ -243,6 +287,7 @@
   function initMore() {
     const status = $("ejsStatus"); const label = $("ejsSystemLabel");
     let currentUrl = null;
+    try { const last = JSON.parse(localStorage.getItem("ejs-last")||"{}"); if(last.core) $("ejsCore").value = last.core; } catch {}
     function setStatus(t){ status.textContent=t; }
     function stop() {
       $("ejsPlayer").innerHTML = "";
@@ -280,7 +325,8 @@
       s.onerror = () => setStatus("Kunde inte ladda EmulatorJS från CDN.");
       document.body.appendChild(s);
       label.textContent = $("ejsCore").selectedOptions[0].textContent;
-      setStatus("Laddar EmulatorJS...");
+      try { localStorage.setItem("ejs-last", JSON.stringify({ core, name: file.name })); } catch {}
+      setStatus(`Laddar EmulatorJS: ${file.name}...`);
     });
   }
 

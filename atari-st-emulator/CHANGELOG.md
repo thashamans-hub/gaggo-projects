@@ -1,30 +1,27 @@
 # Changelog
 
-## v2.1.0 — Hub Expansion
+## v2.2.0 — 10-stegs polish
 
 ### Added
-- **Fler system (EmulatorJS):** Ny panel för att köra många fler system via EmulatorJS (CDN), med systemval + ROM-uppladdning.
-- **CHIP-8 Demo:** Inbyggd test/demo-ROM för snabb verifiering.
-- CSS/UX för EmulatorJS-panel och demo-knapp.
+- Inställningsexport/import/återställ (JSON) i Om-modal.
+- CHIP-8 WebAudio-beep kopplad till sound timer.
+- Per-system senaste filer: NES och CHIP-8 (localStorage-metadata).
+- Atari ST: Auto-reset vid disk-laddning (toggle, sparas i inställningar).
+- NES-ljud: toggle med WebAudio (användargest).
+- EmulatorJS: minns senaste core och visar ROM-namn i status.
 
 ### Changed
-- Version badge/modal uppdaterad till v2.1 HUB.
-- Docs uppdaterade.
+- Om-modal uppdaterad med keymaps och v2.2-info.
+- SW-cache bump till v2.2.
+
+## v2.1.0 — Hub Expansion
+- Fler system-panel (EmulatorJS), CHIP-8 demo, docs.
 
 ## v2.0.0 — Multi-Emulator Hub
-
-### Added
-- Hub-arkitektur med systemflikar: **Atari ST**, **NES**, **CHIP-8**.
-- **NES-emulator** via jsnes: ROM-laddning (.nes), drag/drop, reset/paus/fullscreen, FPS, tangentbordskontroller.
-- **CHIP-8-emulator** inbyggd: .ch8/.c8-laddning, drag/drop, reset/paus/fullscreen, hex-keypad mapping.
-- Input-isolering så Atari ST inte fångar tangenter när annan emulator är aktiv.
-- Uppdaterad manifest/service worker för hubben.
-
-### Changed
-- Ommärkt från "Atari ST Emulator Pro" till "Retro Emulator Hub Pro".
+- Hub-flikar: Atari ST, NES, CHIP-8. Input-isolering, PWA/manifest/SW.
 
 ## v1.2.0 — Pro Workstation
-- FPS-räknare, inställningspersistens, touch-kontroller, Gamepad API, Om-modal, PWA-light.
+- FPS, inställningspersistens, touch/gamepad, Om-modal, PWA-light.
 
 ## v1.1.0 — Pro Upgrade
 - Pro UI, skärmdump, snapshot-load, senaste filer, CRT/skalning, ROM-status, Alt-genvägar.

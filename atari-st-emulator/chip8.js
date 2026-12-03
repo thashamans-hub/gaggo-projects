@@ -123,7 +123,7 @@
     }
   };
 
-  Chip8.prototype.tickTimers = function () { if (this.delay > 0) this.delay--; if (this.sound > 0) this.sound--; };
+  Chip8.prototype.tickTimers = function () { if (this.delay > 0) this.delay--; if (this.sound > 0) { this.sound--; if (this.onSound) this.onSound(true); } else { if (this.onSound) this.onSound(false); } };
 
   Chip8.prototype.render = function () {
     if (!this.drawFlag) return;

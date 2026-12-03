@@ -24,7 +24,7 @@
       </div>
       <div class="topbar-right">
         <div class="pill" id="romPill">ROM: laddar…</div>
-        <div class="pill pill-accent">v2.1 HUB</div>
+        <div class="pill pill-accent">v2.2 HUB</div>
         <button id="btnAbout" class="ghost small" type="button">Om</button>
       </div>
     </header>
@@ -108,6 +108,7 @@
             <label><input type="checkbox" id="frameskip"> Frameskip</label>
             <label><input type="checkbox" id="ram" checked> 1 MB RAM</label>
             <label><input type="checkbox" id="crt" checked> CRT-scanlines</label>
+            <label><input type="checkbox" id="autoResetDisk" checked> Auto-reset vid disk-laddning</label>
           </div>
           <div class="field compact"><span>Skalning</span><select id="scaleMode"><option value="fit">Anpassa</option><option value="actual">1:1</option><option value="wide">Bred</option></select></div>
         </div>
@@ -145,7 +146,8 @@
             <p class="help">Ladda din egen lagliga NES-ROM (.nes).</p>
             <label class="field"><span>ROM-fil</span><input type="file" id="nesFile" accept=".nes"></label>
             <div id="nesDrop" class="drop-zone" tabindex="0"><strong>Dra och släpp .nes här</strong><span>eller använd filväljaren</span></div>
-            <div class="buttons"><button id="nesReset" type="button">Reset</button><button id="nesPause" type="button">Pausa</button></div>
+            <div class="buttons"><button id="nesReset" type="button">Reset</button><button id="nesPause" type="button">Pausa</button><button id="nesSound" type="button">Ljud på</button></div>
+            <div class="recent"><div class="recent-head"><span>Senaste ROM:ar</span><button id="nesClearRecent" class="link-btn" type="button">Rensa</button></div><ul id="nesRecent" class="recent-list"></ul></div>
           </div>
           <div class="panel card">
             <h2>NES Kontroller</h2>
@@ -179,6 +181,7 @@
             <label class="field"><span>Programfil</span><input type="file" id="chip8File" accept=".ch8,.c8,.rom"></label>
             <div id="chip8Drop" class="drop-zone" tabindex="0"><strong>Dra och släpp .ch8 här</strong><span>eller använd filväljaren</span></div>
             <div class="buttons"><button id="chip8Reset" type="button">Reset</button><button id="chip8Pause" type="button">Pausa</button><button id="chip8Demo" type="button">Demo</button></div>
+            <div class="recent"><div class="recent-head"><span>Senaste program</span><button id="chip8ClearRecent" class="link-btn" type="button">Rensa</button></div><ul id="chip8Recent" class="recent-list"></ul></div>
           </div>
           <div class="panel card">
             <h2>CHIP-8 Keypad</h2>
@@ -246,11 +249,21 @@
       <div class="modal-head"><h2>Om Retro Emulator Hub Pro</h2><button id="closeAbout" class="ghost small" type="button">Stäng</button></div>
       <p>En multi-emulator webapp med <strong>Atari ST</strong> (EstyJS + EmuTOS), <strong>NES</strong> (jsnes) och <strong>CHIP-8</strong> (inbyggd).</p>
       <ul class="about-list">
-        <li><strong>v2.1 HUB</strong> — Atari ST, NES, CHIP-8, Fler system (EmulatorJS), demo, persistens, PWA-shell.</li>
-        <li>Inga kommersiella ROM:ar eller spel medföljer.</li>
-        <li>Använd endast lagliga filer du äger.</li>
+        <li><strong>v2.2 HUB</strong> — Atari ST, NES, CHIP-8, Fler system (EmulatorJS), inställningsexport, per-system historik, bättre ljud.</li>
+        <li><strong>Atari ST:</strong> Pilar + Ctrl, Alt+P/R/S, auto-reset vid disk-laddning.</li>
+        <li><strong>NES:</strong> Pilar, Z=A, X=B, Enter=Start, Shift=Select.</li>
+        <li><strong>CHIP-8:</strong> 1-4/Q-R/A-F/Z-V, inbyggd demo.</li>
+        <li>Inga kommersiella ROM:ar eller spel medföljer. Använd endast lagliga filer.</li>
       </ul>
       <p class="muted">Kontrollera respektive emulators licens i README.</p>
+      <hr style="border-color:rgba(255,255,255,.1);margin:16px 0">
+      <p style="margin:0 0 8px;font-weight:600">Inställningar</p>
+      <div class="settings-tools" style="display:flex;flex-wrap:wrap;gap:8px">
+        <button id="exportSettings" class="ghost small" type="button">Exportera</button>
+        <button id="importSettingsBtn" class="ghost small" type="button">Importera</button>
+        <input type="file" id="importSettingsFile" accept=".json" hidden>
+        <button id="resetSettings" class="ghost small" type="button">Återställ</button>
+      </div>
     </div>
   </div>
 
