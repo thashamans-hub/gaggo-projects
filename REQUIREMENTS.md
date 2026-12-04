@@ -38,6 +38,10 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
+## Nya i 40.0
+
+- **Final launch** – polish, QA, deploy och slutgiltig release (v40.0).
+
 ## Nya i 39.0
 
 - **Gamification v2** – streak (7 dagar = 🏆 Månadens öga), utmaning (5 uppladdningar/dag = 📅 Dagens utmaning), milstolpe (100 filer = 🌍 Jordens bevarare).

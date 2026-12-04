@@ -121,6 +121,10 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
+## 4. Nytt i 40.0
+
+- **Final launch** – polish, QA, deploy och slutgiltig release (v40.0).
+
 ## 4. Nytt i 39.0
 
 - **Gamification v2** – streak (7 dagar = 🏆 Månadens öga), utmaning (5 uppladdningar/dag = 📅 Dagens utmaning), milstolpe (100 filer = 🌍 Jordens bevarare).
