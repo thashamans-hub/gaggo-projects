@@ -6,6 +6,7 @@
   const RECENT_KEY = "atari-st-recent-files";
 
   function getExt(name) { const i = String(name || "").lastIndexOf("."); return i >= 0 ? String(name).slice(i).toLowerCase() : ""; }
+  function fmtBytes(n){ if(!n && n!==0) return ''; const u=['B','KB','MB']; let i=0,v=n; while(v>=1024&&i<u.length-1){v/=1024;i++;} return ` (${v>=10||i===0?v.toFixed(0):v.toFixed(1)} ${u[i]})`; }
   function loadSettings() { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch { return {}; } }
   function saveSettings(s) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(Object.assign(loadSettings(), s))); }
   function toast(msg, type) {
@@ -83,8 +84,8 @@
       const ext = getExt(file.name);
       try {
         if (ext === ".sts") { estyjs.openSnapshotFile(file); setStatus(`Snapshot laddad: ${file.name}`, "ok"); }
-        else if (ext === ".st" || ext === ".msa") { estyjs.openFloppyFile(drive, file); drives[drive] = file.name; updateDriveStatus(); setStatus(`Drive ${drive}: ${file.name}`, "ok"); saveRecent(file.name); if ($("autoResetDisk").checked) { setTimeout(()=>{ try{ estyjs.reset(); setStatus(`Drive ${drive}: ${file.name} (auto-reset)`, "ok"); }catch(e){} }, 300); } }
-        else if (ext === ".zip") { estyjs.openZipFile(drive, file); drives[drive] = file.name; updateDriveStatus(); setStatus(`ZIP laddad i Drive ${drive}: ${file.name}`, "ok"); saveRecent(file.name); if ($("autoResetDisk").checked) { setTimeout(()=>{ try{ estyjs.reset(); setStatus(`Drive ${drive}: ${file.name} (auto-reset)`, "ok"); }catch(e){} }, 300); } }
+        else if (ext === ".st" || ext === ".msa") { estyjs.openFloppyFile(drive, file); drives[drive] = file.name; updateDriveStatus(); setStatus(`Drive ${drive}: ${file.name}${fmtBytes(file.size)}`, "ok"); toast(`Laddad: ${file.name}`, 'ok'); saveRecent(file.name); if ($("autoResetDisk").checked) { setTimeout(()=>{ try{ estyjs.reset(); setStatus(`Drive ${drive}: ${file.name} (auto-reset)`, "ok"); }catch(e){} }, 300); } }
+        else if (ext === ".zip") { estyjs.openZipFile(drive, file); drives[drive] = file.name; updateDriveStatus(); setStatus(`ZIP i Drive ${drive}: ${file.name}${fmtBytes(file.size)}`, "ok"); toast(`Laddad: ${file.name}`, 'ok'); saveRecent(file.name); if ($("autoResetDisk").checked) { setTimeout(()=>{ try{ estyjs.reset(); setStatus(`Drive ${drive}: ${file.name} (auto-reset)`, "ok"); }catch(e){} }, 300); } }
         else setStatus(`Filtypen stöds inte: ${ext || "okänd"}`, "err");
       } catch (err) { console.error(err); setStatus(`Kunde inte öppna filen: ${file.name}`, "err"); }
     }
@@ -245,7 +246,7 @@
         try {
           const arr = new Uint8Array(reader.result);
           let bin = ""; for (let i=0;i<arr.length;i++) bin += String.fromCharCode(arr[i]);
-          ensure(); nes.loadROM(bin); start(); setNesStatus(`Kör: ${file.name}`); saveNesRecent(file.name);
+          ensure(); nes.loadROM(bin); start(); setNesStatus(`Kör: ${file.name}${fmtBytes(file.size)}`); saveNesRecent(file.name); toast(`NES laddad: ${file.name}`, 'ok');
         } catch(e) { console.error(e); setNesStatus("Kunde inte ladda ROM."); }
       };
       reader.readAsArrayBuffer(file);
@@ -263,6 +264,8 @@
     document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!paused && running){ paused=true; nesAutoPaused=true; $("nesPause").textContent='Fortsätt'; } } else if(nesAutoPaused){ paused=false; nesAutoPaused=false; $("nesPause").textContent='Pausa'; } });
 
     const keyMap = { ArrowUp:jsnes.Controller.BUTTON_UP, ArrowDown:jsnes.Controller.BUTTON_DOWN, ArrowLeft:jsnes.Controller.BUTTON_LEFT, ArrowRight:jsnes.Controller.BUTTON_RIGHT, z:jsnes.Controller.BUTTON_A, x:jsnes.Controller.BUTTON_B, Enter:jsnes.Controller.BUTTON_START, Shift:jsnes.Controller.BUTTON_SELECT };
+    function bindBtn(id, btn){ const el=$(id); if(!el) return; const down=e=>{e.preventDefault(); ensure(); nes.buttonDown(1,btn); el.classList.add('active');}; const up=e=>{e.preventDefault(); ensure(); nes.buttonUp(1,btn); el.classList.remove('active');}; el.addEventListener('pointerdown',down); el.addEventListener('pointerup',up); el.addEventListener('pointerleave',up); el.addEventListener('pointercancel',up); }
+    bindBtn('nesBtnA', jsnes.Controller.BUTTON_A); bindBtn('nesBtnB', jsnes.Controller.BUTTON_B); bindBtn('nesBtnStart', jsnes.Controller.BUTTON_START); bindBtn('nesBtnSelect', jsnes.Controller.BUTTON_SELECT);
     document.addEventListener("keydown", e=>{ if(!document.getElementById("panel-nes").classList.contains("active")) return; const k=e.key.length===1?e.key.toLowerCase():e.key; if(keyMap[k]!==undefined){ e.preventDefault(); ensure(); nes.buttonDown(1,keyMap[k]); } });
     document.addEventListener("keyup", e=>{ if(!document.getElementById("panel-nes").classList.contains("active")) return; const k=e.key.length===1?e.key.toLowerCase():e.key; if(keyMap[k]!==undefined){ e.preventDefault(); ensure(); nes.buttonUp(1,keyMap[k]); } });
   }
@@ -275,6 +278,7 @@
     function ensureAudio(){ if(audioCtx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; audioCtx=new AC(); gain=audioCtx.createGain(); gain.gain.value=0; osc=audioCtx.createOscillator(); osc.type='square'; osc.frequency.value=440; osc.connect(gain).connect(audioCtx.destination); osc.start(); }
     chip.onSound = (on)=>{ if(!audioCtx) return; if(audioCtx.state==='suspended') audioCtx.resume(); gain.gain.value = on ? c8Vol : 0; };
     $("chip8Volume").addEventListener("input",e=>{ c8Vol = (e.target.value/100)*0.1; });
+    $("chip8Speed").addEventListener("input",e=>{ chip.speed = parseInt(e.target.value,10)||10; });
     chip.start();
     function setStatus(t){ $("chip8Status").textContent=t; }
     const C8_RECENT='chip8-recent';
@@ -286,7 +290,7 @@
     function loadFile(file) {
       ensureAudio();
       const r = new FileReader();
-      r.onload = () => { try { chip.load(r.result); chip.start(); setStatus(`Kör: ${file.name}`); saveC8Recent(file.name); } catch(e){ console.error(e); setStatus("Kunde inte ladda program."); } };
+      r.onload = () => { try { chip.load(r.result); chip.start(); setStatus(`Kör: ${file.name}${fmtBytes(file.size)}`); saveC8Recent(file.name); toast(`CHIP-8 laddad: ${file.name}`, 'ok'); } catch(e){ console.error(e); setStatus("Kunde inte ladda program."); toast('Kunde inte ladda CHIP-8.', 'err'); } };
       r.readAsArrayBuffer(file);
     }
     $("chip8File").addEventListener("change", e=>{ const f=e.target.files&&e.target.files[0]; if(f) loadFile(f); e.target.value=""; });
@@ -314,7 +318,7 @@
   function initMore() {
     const status = $("ejsStatus"); const label = $("ejsSystemLabel");
     let currentUrl = null;
-    try { const last = JSON.parse(localStorage.getItem("ejs-last")||"{}"); if(last.core) $("ejsCore").value = last.core; } catch {}
+    try { const last = JSON.parse(localStorage.getItem("ejs-last")||"{}"); if(last.core) $("ejsCore").value = last.core; if(last.name) setStatus(`Senast använd ROM: ${last.name}`); } catch {}
     function setStatus(t){ status.textContent=t; }
     function stop() {
       $("ejsPlayer").innerHTML = "";
@@ -353,7 +357,7 @@
       document.body.appendChild(s);
       label.textContent = $("ejsCore").selectedOptions[0].textContent;
       try { localStorage.setItem("ejs-last", JSON.stringify({ core, name: file.name })); } catch {}
-      setStatus(`Laddar EmulatorJS: ${file.name}...`);
+      setStatus(`Laddar EmulatorJS: ${file.name}${fmtBytes(file.size)}...`); toast('Startar EmulatorJS...', 'ok');
     });
   }
 

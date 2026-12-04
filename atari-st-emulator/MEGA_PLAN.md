@@ -1,23 +1,26 @@
 # MEGA PLAN — Retro Emulator Hub Pro
 
-## V2.4 — Polish & UX (utförd)
-- [x] Toast-notiser
-- [x] Alt+1..4 systemväxling
-- [x] Docs/SW/zip/GitHub uppdaterade
+## V2.5 — Ny plan (utförs nu)
 
-## V2.3 — Continuous polish (utförd)
-- [x] Skärmdump NES/CHIP-8, volym, dubbelklick-fullskärm, auto-paus vid tabbyte
+### Analys
+Hubben är stabil med 4 systemytor. Nästa steg: mer kontroll, tydligare status, bättre spelbarhet på NES/CHIP-8 och proffsigare UX.
 
-## V2.2 — 10-stegs polish (utförd)
-- [x] Settings export/import/reset, CHIP-8 beep, recent per system, Atari auto-reset, NES-ljud, EmulatorJS-minne
+### Plan
+1. [x] Status/metadata: visa filnamn + storlek vid laddning för alla system.
+2. [x] Atari ST: tydligare bootflöde och status vid auto-reset.
+3. [x] Om-modal: uppdaterad keymap/shortcuts (Alt+1-4, tips).
+4. [x] NES: on-screen snabbknappar (A/B/Start/Select) + behåll volym/ljud.
+5. [x] CHIP-8: hastighetskontroll (cycles/frame).
+6. [x] Session/UX: toast vid laddning/fel, bättre feedback.
+7. [x] EmulatorJS: visa senaste ROM-namn och tydligare status.
+8. [x] UI polish: små layoutförbättringar för kontroller.
+9. [x] Release: SW/docs/version bump.
+10. [x] Zip + GitHub uppdaterade.
 
-## V2.1 — Hub Expansion
-- [x] Fler system (EmulatorJS), CHIP-8 demo
-
-## V2.0 — Multi-emulator Hub
-- [x] Atari ST / NES / CHIP-8
-
-## Backlog
-- Save-state export (Atari ST)
-- Keymap/gamepad-mapping UI
-- Fler inbyggda kärnor utan CDN
+## Tidigare
+- V2.4: toasts, Alt+1-4
+- V2.3: skärmdumpar/volym/dblclick/auto-paus
+- V2.2: settings export/import, recent, beep, NES-ljud, auto-reset
+- V2.1: EmulatorJS-panel, CHIP-8 demo
+- V2.0: Atari ST + NES + CHIP-8 hub
+- V1.x: Atari ST Pro-grund

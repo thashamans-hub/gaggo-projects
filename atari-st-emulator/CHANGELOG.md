@@ -1,20 +1,25 @@
 # Changelog
 
-## v2.4.0 — Polish & UX
+## v2.5.0 — UX & control pass
 
 ### Added
-- Toast-notiser för nyckelåtgärder (export, skärmdump, etc.).
-- `Alt+1..4` för snabb systemväxling.
-- Små UI/UX-förbättringar.
+- Filnamn + storlek i status vid ROM-laddning (alla system).
+- NES on-screen snabbknappar (A/B/Start/Select).
+- CHIP-8 hastighetskontroll (cykler/frame).
+- Bättre EmulatorJS-status (senaste ROM-namn, tydligare laddning).
 
 ### Changed
-- SW-cache bump v2.4, docs/badges uppdaterade.
+- Toasts vid laddning/start.
+- Version/docs/SW bump v2.5.
+
+## v2.4.0 — Polish & UX
+- Toast-notiser, Alt+1-4 systemväxling.
 
 ## v2.3.0 — Continuous polish
-- Skärmdumpar för NES/CHIP-8, volymkontroller, dubbelklick-fullskärm, auto-paus vid tabbyte.
+- Skärmdumpar NES/CHIP-8, volym, dubbelklick-fullskärm, auto-paus vid tabbyte.
 
 ## v2.2.0 — 10-stegs polish
-- Inställningsexport/import/återställ, CHIP-8 beep, per-system recent, Atari auto-reset, NES-ljud, EmulatorJS-minne.
+- Inställningsexport/import/återställ, CHIP-8 beep, recent per system, Atari auto-reset, NES-ljud, EmulatorJS-minne.
 
 ## v2.1.0 — Hub Expansion
 - EmulatorJS fler-system-panel, CHIP-8 demo.

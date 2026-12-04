@@ -24,7 +24,7 @@
       </div>
       <div class="topbar-right">
         <div class="pill" id="romPill">ROM: laddar…</div>
-        <div class="pill pill-accent">v2.4 HUB</div>
+        <div class="pill pill-accent">v2.5 HUB</div>
         <button id="btnAbout" class="ghost small" type="button">Om</button>
       </div>
     </header>
@@ -159,6 +159,12 @@
               <div><kbd>Enter</kbd><span>Start</span></div>
               <div><kbd>Shift</kbd><span>Select</span></div>
             </div>
+            <div class="buttons" style="margin-top:12px">
+              <button id="nesBtnA" type="button">A</button>
+              <button id="nesBtnB" type="button">B</button>
+              <button id="nesBtnStart" type="button">Start</button>
+              <button id="nesBtnSelect" type="button">Select</button>
+            </div>
           </div>
         </aside>
       </main>
@@ -183,6 +189,7 @@
             <div id="chip8Drop" class="drop-zone" tabindex="0"><strong>Dra och släpp .ch8 här</strong><span>eller använd filväljaren</span></div>
             <div class="buttons"><button id="chip8Reset" type="button">Reset</button><button id="chip8Pause" type="button">Pausa</button><button id="chip8Demo" type="button">Demo</button></div>
             <label class="field compact"><span>Beep-volym</span><input type="range" id="chip8Volume" min="0" max="100" value="30"></label>
+            <label class="field compact"><span>Hastighet (cykler/frame)</span><input type="range" id="chip8Speed" min="2" max="20" value="10"></label>
             <div class="recent"><div class="recent-head"><span>Senaste program</span><button id="chip8ClearRecent" class="link-btn" type="button">Rensa</button></div><ul id="chip8Recent" class="recent-list"></ul></div>
           </div>
           <div class="panel card">
@@ -252,7 +259,7 @@
       <div class="modal-head"><h2>Om Retro Emulator Hub Pro</h2><button id="closeAbout" class="ghost small" type="button">Stäng</button></div>
       <p>En multi-emulator webapp med <strong>Atari ST</strong> (EstyJS + EmuTOS), <strong>NES</strong> (jsnes) och <strong>CHIP-8</strong> (inbyggd).</p>
       <ul class="about-list">
-        <li><strong>v2.4 HUB</strong> — Toast-notiser, Alt+1-4 systemväxling, extra polish, bättre release.</li>
+        <li><strong>v2.5 HUB</strong> — Filstorlek/status, NES-snabbknappar, CHIP-8 hastighet, bättre EmulatorJS-UX, polish.</li>
         <li><strong>Atari ST:</strong> Pilar + Ctrl, Alt+P/R/S, auto-reset vid disk-laddning.</li>
         <li><strong>NES:</strong> Pilar, Z=A, X=B, Enter=Start, Shift=Select.</li>
         <li><strong>CHIP-8:</strong> 1-4/Q-R/A-F/Z-V, inbyggd demo.</li>
