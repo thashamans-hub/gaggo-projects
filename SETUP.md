@@ -121,7 +121,11 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 33.0
+## 4. Nytt i 34.0
+
+- **Slideshow v2** – blandat (shuffle) + interval justerbart.
+
+# 4. Nytt i 33.0
 
 - **Smart sök 2.0** – multi-token AND-ranking (score-summering).
 

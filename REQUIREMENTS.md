@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 33.0
+## Nya i 34.0
+
+- **Slideshow v2** – blandat (shuffle) + interval justerbart.
+
+# Nya i 33.0
 
 - **Smart sök 2.0** – multi-token AND-ranking (score-summering) för bättre relevans.
 

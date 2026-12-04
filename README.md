@@ -49,6 +49,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 💾 Backup | Gist-backup + full JSON-export (filer + inställningar + achievements + aktivitet) |
 | 👥 Realtime | Supabase realtime-subscription på `vault_files` för collaboration |
 | 🔍 Sök | Smart sök 2.0 – multi-token AND-ranking |
+| 🎞️ Slideshow | v2 – blandat (shuffle) + interval justerbart |
 
 ## 🚀 Kom igång
 

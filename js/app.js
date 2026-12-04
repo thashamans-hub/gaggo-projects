@@ -40,6 +40,8 @@
     zen: false,
     wallpaperUrl: null,
     slideTimer: null,
+    slideInterval: 2600,
+    slideShuffle: false,
     wallpaperTimer: null,
     ambient: null,
     cleanupIds: [],
@@ -1702,8 +1704,13 @@
   function slideshowNext() {
     var imgs = filteredFiles().filter(function (f) { return category(f.type, f.name) === 'image'; });
     if (!imgs.length) return;
-    var i = imgs.findIndex(function (f) { return f.id === state.previewId; });
-    openPreview(imgs[(i + 1 + imgs.length) % imgs.length].id);
+    var next;
+    if (state.slideShuffle) next = imgs[Math.floor(Math.random() * imgs.length)];
+    else {
+      var i = imgs.findIndex(function (f) { return f.id === state.previewId; });
+      next = imgs[(i + 1 + imgs.length) % imgs.length];
+    }
+    openPreview(next.id);
   }
 
   function toggleSlideshow() {
@@ -1715,10 +1722,10 @@
     var imgs = filteredFiles().filter(function (f) { return category(f.type, f.name) === 'image'; });
     if (!imgs.length) { toast('Inga bilder i den här vyn', 'err'); return; }
     openPreview(imgs[0].id);
-    state.slideTimer = setInterval(slideshowNext, 2600);
+    state.slideTimer = setInterval(slideshowNext, state.slideInterval || 2600);
     var box = document.querySelector('#previewModal .modal-box');
     if (box && box.requestFullscreen) box.requestFullscreen().catch(function () {});
-    toast('Slideshow igång ▶️');
+    toast(state.slideShuffle ? 'Slideshow (blandat) igång ▶️' : 'Slideshow igång ▶️');
     Store.logActivity('slideshow', imgs.length + ' bilder');
   }
 
@@ -1958,6 +1965,7 @@
       { name: 'Gå till projekten', icon: 'leaf', run: function () { $('#projects').scrollIntoView({ behavior: 'smooth' }); } },
       { name: 'Ladda ner alla som ZIP', icon: 'archive', run: function () { exportZip(state.files); } },
       { name: 'Auto-organize alla filer', icon: 'folder', run: function () { autoOrganize(state.files); } },
+      { name: 'Slideshow – blandat (shuffle)', icon: 'image', run: function () { state.slideShuffle = true; toggleSlideshow(); } },
       { name: 'Visa aktivitetshistorik', icon: 'activity', run: function () { renderActivity(); openModal('activityModal'); } },
       { name: 'Rensa samlingsfilter', icon: 'sparkle', run: function () { state.collection = { type: 'all', value: '' }; renderFiles(); } },
       { name: 'Visa insikter', icon: 'chart', run: function () { renderInsights(); openModal('insightsModal'); } },
