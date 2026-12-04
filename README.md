@@ -51,6 +51,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 🔍 Sök | Smart sök 2.0 – multi-token AND-ranking |
 | 🎞️ Slideshow | v2 – blandat (shuffle) + interval justerbart |
 | 🔐 Backup | WebCrypto AES-GCM-kryptering av full backup (PBKDF2 + AES-GCM) |
+| 🧹 Cache | Offline cache-hantering – IDB-clear + pending-uppladdningsrensning |
 
 ## 🚀 Kom igång
 

@@ -1985,6 +1985,7 @@
         toast('Bakgrund: ' + theme.wallpaperStyle + ' 🌿');
       } },
       { name: 'Skapa full backup (.zip)', icon: 'archive', run: createBackup },
+      { name: 'Rensa cache + pending', icon: 'trash', run: function () { Store.clearPendingUploads().then(function () { return Store.clearLocalCache(); }).then(function () { toast('Cache rensad 🧹'); }).catch(function () { toast('Kunde inte rensa cache', 'err'); }); } },
       { name: 'Ladda upp från URL', icon: 'link', run: uploadFromUrl },
       { name: 'Auto-tagga alla filer', icon: 'sparkle', run: autoTagAll },
       { name: 'Starta slideshow', icon: 'image', run: toggleSlideshow },

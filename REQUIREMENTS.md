@@ -38,6 +38,10 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
+## Nya i 36.0
+
+- **Offline cache-hantering** – IDB-clear (IndexedDB) + pending-uppladdningsrensning via kommandopalett.
+
 ## Nya i 35.0
 
 - **WebCrypto AES-GCM** – kryptering av full backup med lösenord (PBKDF2 + AES-GCM).

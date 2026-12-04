@@ -45,7 +45,7 @@ async function test(name, fn) {
   const Z = sandbox.TerrariumZip;
   const ZR = sandbox.TerrariumZipReader;
 
-  console.log('\n🌿 GaGGos Projects 35.0 – tester\n');
+  console.log('\n🌿 GaGGos Projects 36.0 – tester\n');
 
   await test('standardinställningar laddas', () => {
     assert.strictEqual(T.settings.provider, 'tmpfiles');
@@ -281,6 +281,11 @@ async function test(name, fn) {
     assert.ok(full.achievements.includes('first'), 'achievements ska finnas med');
     T.clearMetadata();
     T.resetSettings();
+  });
+
+  await test('cache rensning tillgänglig (clearLocalCache + clearPendingUploads)', () => {
+    assert.strictEqual(typeof T.clearLocalCache, 'function');
+    assert.strictEqual(typeof T.clearPendingUploads, 'function');
   });
 
   console.log(`\n${passed} tester godkända, ${failed} misslyckade 🌿\n`);

@@ -759,18 +759,6 @@
       }, null, 2);
     },
 
-    // Fullständig backup-export: filer + inställningar + achievements + aktivitet.
-    exportFullBackup: function () {
-      return JSON.stringify({
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        files: localFiles(),
-        settings: settings,
-        achievements: Store.getAchievements(),
-        activity: Store.getActivity()
-      }, null, 2);
-    },
-
     // Kryptera full backup med AES-GCM (PBKDF2 + lösenord) och returnera base64.
     encryptBackup: function (json, password) {
       return new Promise(function (resolve, reject) {
@@ -928,6 +916,35 @@
     getPendingUploads: function () { return readJSON(LS_PENDING_UPLOADS, []); },
     savePendingUploads: function (list) { writeJSON(LS_PENDING_UPLOADS, list); return list; },
     deletePendingUpload: function (qid) { return idbDelete('__pending_' + qid); },
+    clearPendingUploads: function () {
+      try { localStorage.removeItem(LS_PENDING_UPLOADS); } catch (e) {}
+      return openDB().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          try {
+            var tx = db.transaction(STORE, 'readwrite');
+            var store = tx.objectStore(STORE);
+            var keysReq = store.getAllKeys();
+            keysReq.onsuccess = function () {
+              var keys = keysReq.result || [];
+              var dels = keys.filter(function (k) { return String(k).indexOf('__pending_') === 0; }).map(function (k) { return store.delete(k); });
+              if (!dels.length) return resolve(true);
+              Promise.all(dels.map(function (r) { return new Promise(function (res) { r.onsuccess = function () { res(); }; }); })).then(function () { resolve(true); }, reject);
+            };
+            keysReq.onerror = function () { reject(keysReq.error); };
+          } catch (e) { resolve(true); }
+        });
+      });
+    },
+    clearLocalCache: function () {
+      return openDB().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).clear();
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { reject(tx.error); };
+        });
+      });
+    },
 
     // Senaste kommandona i paletten.
     getRecentCommands: function () { return readJSON(LS_RECENT, []); },
