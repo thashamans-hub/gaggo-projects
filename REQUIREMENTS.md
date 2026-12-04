@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 31.0
+## Nya i 32.0
+
+- **Realtime collaboration** – Supabase realtime-subscription på `vault_files` för synkad filbank.
+
+# Nya i 31.0
 
 - **Gist-backup & full JSON-export** – full backup (filer + inställningar + achievements + aktivitet) via kommandopalett.
 

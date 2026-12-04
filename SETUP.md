@@ -121,7 +121,11 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 31.0
+## 4. Nytt i 32.0
+
+- **Realtime collaboration** – Supabase realtime-subscription på `vault_files` triggar filsynk.
+
+# 4. Nytt i 31.0
 
 - **Gist-backup & full JSON-export** – full backup (filer + inställningar + achievements + aktivitet).
 

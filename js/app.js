@@ -2197,6 +2197,7 @@
     if (!state.autoRenewStarted) { state.autoRenewStarted = true; startAutoRenew(); }
     processPendingUploads();
     if (!Store.getTourDone()) openTour();
+    startRealtime();
     Store.onAuthStateChange(function (event, session) {
       if (event === 'SIGNED_IN' && session) {
         toast('Välkommen till din terrarium ☁️');
@@ -2244,6 +2245,20 @@
       state.ready = true;
       checkAchievements(true);
     }).catch(function (e) { console.warn('[Terrarium] Reload misslyckades:', e.message); });
+  }
+
+  function startRealtime() {
+    var c = Store.sbClient();
+    if (!c || !c.auth) return;
+    var session = c.auth.session;
+    if (!session || !session.user) return;
+    try {
+      var ch = c.channel('gaggo-vault-' + session.user.id);
+      ch.on('postgres_changes', { event: '*', schema: 'public', table: 'vault_files' }, function () {
+        reloadVault();
+      });
+      ch.subscribe();
+    } catch (e) { /* realtime otillgängligt – filsynkning fortsätter via auto-renew */ }
   }
 
   /* ---------------- Events ---------------- */
