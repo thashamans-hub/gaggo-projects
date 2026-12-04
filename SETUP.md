@@ -121,6 +121,10 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
+## 4. Nytt i 38.0
+
+- **Social – offentlig profil-/embed-gallery-sida** – `embed.html` med bildgalleri, `?img=<id>` och `?q=<search>`.
+
 ## 4. Nytt i 37.0
 
 - **Command palette deep** – NLP-fuzzy AND-ranking (multi-token) + nya action-kommandon.

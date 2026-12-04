@@ -38,6 +38,10 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
+## Nya i 38.0
+
+- **Social – offentlig profil-/embed-gallery-sida** – `embed.html` med bildgalleri + `?img=<id>` och `?q=<search>`.
+
 ## Nya i 37.0
 
 - **Command palette deep** – NLP-fuzzy AND-ranking för kommandon (multi-token) + nya action-kommandon (släpp slideshow, nästa bild, rensa temporära uppladdningar).

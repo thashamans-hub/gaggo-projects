@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GaGGos Projects — Offentligt galleri</title>
+  <meta name="description" content="Offentligt galleri hos GaGGos Projects – gratis delning av projekt och filer.">
+  <meta name="theme-color" content="#070d0a">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css?v=380">
+  <style>
+    body { background: #070d0a; color: #e9f7ec; font-family: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; margin: 0; min-height: 100vh; }
+    .embed-wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 70px; }
+    .embed-head { text-align: center; margin-bottom: 26px; }
+    .embed-head .logo { font-size: 26px; font-weight: 800; }
+    .embed-tag { color: #9fb8a6; margin: 8px 0 0; font-size: 14px; }
+    .embed-status { text-align: center; padding: 70px 16px; color: #9fb8a6; font-size: 16px; }
+    .embed-status .big { font-size: 44px; display: block; margin-bottom: 12px; }
+    .embed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .embed-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; background: #10241a; border: 1px solid #1d3a2a; }
+    .embed-grid.single img { width: 100%; max-height: 78vh; object-fit: contain; background: #000; border-radius: 14px; border: 1px solid #1d3a2a; }
+    .embed-foot { text-align: center; margin-top: 34px; color: #6d8577; font-size: 12px; }
+    .embed-err { color: #ff8f8f; }
+    @media (max-width: 560px) { .embed-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; } }
+  </style>
+</head>
+<body>
+  <div class="embed-wrap">
+    <header class="embed-head">
+      <div class="logo">🌿 <span><span data-brand>GaGGos Projects</span> <small>.xyz</small></span></div>
+      <p class="embed-tag">Offentligt galleri – gratis delning av projekt &amp; filer</p>
+    </header>
+    <div id="embedStatus" class="embed-status"><span class="big">🌿</span>Laddar …</div>
+    <div id="embedGrid" class="embed-grid" hidden></div>
+    <footer class="embed-foot">Made with 🌿 <span data-brand>GaGGos Projects</span></footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/config.js?v=380"></script>
+  <script src="js/storage.js?v=380"></script>
+  <script>
+    (function () {
+      function init() {
+        var status = document.getElementById('embedStatus');
+        var grid = document.getElementById('embedGrid');
+        function show(msg, isErr) {
+          status.innerHTML = '<span class="big">' + (isErr ? '⚠️' : '🌿') + '</span>' + msg;
+          grid.hidden = true;
+        }
+        function renderImages(files) {
+          grid.innerHTML = '';
+          if (!files.length) { show('Inga bilder hittades i det här galleriet ännu.'); return; }
+          grid.classList.toggle('single', !!document.getElementById('embedImg'));
+          files.forEach(function (f) {
+            var img = document.createElement('img');
+            img.src = f.url || '';
+            img.alt = f.name || 'GaGGos';
+            img.loading = 'lazy';
+            grid.appendChild(img);
+          });
+          grid.hidden = false;
+        }
+        var client = (window.TerrariumStore && window.TerrariumStore.sbClient) ? window.TerrariumStore.sbClient() : null;
+        if (!client || !client.from) { show('Supabase är inte konfigurerat för den offentliga sidan.', true); return; }
+        client.from('vault_files').select('*').order('createdAt', { ascending: false }).then(function (res) {
+          var all = (res && res.data) || [];
+          var params = new URLSearchParams(location.search);
+          var imgId = params.get('img');
+          var q = (params.get('q') || '').trim().toLowerCase();
+          function byQ(f) {
+            if (!q) return true;
+            var hay = [f.name, f.folder, f.note, (f.tags || []).join(' ')].join(' ').toLowerCase();
+            return hay.indexOf(q) >= 0;
+          }
+          function isImage(f) {
+            if (f.type && String(f.type).indexOf('image/') === 0) return true;
+            return /\.(jpe?g|png|gif|webp|svg|avif|bmp|heic)$/i.test(String(f.name || ''));
+          }
+          if (imgId) {
+            var f = all.filter(function (x) { return x.id === imgId; })[0];
+            if (!f) { show('Ingen fil hittades för den här länken.', true); return; }
+            grid.classList.add('single');
+            grid.innerHTML = '';
+            var img = document.createElement('img');
+            img.id = 'embedImg';
+            img.src = f.url || '';
+            img.alt = f.name || 'GaGGos';
+            img.loading = 'lazy';
+            grid.appendChild(img);
+            grid.classList.add('single');
+            grid.hidden = false;
+            return;
+          }
+          var files = all.filter(function (f) { return byQ(f) && isImage(f); });
+          renderImages(files);
+        }).catch(function (e) { show('Kunde inte hämta galleri: ' + (e && e.message ? e.message : 'okänt fel') + '.', true); });
+      }
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+    })();
+  </script>
+</body>
+</html>
