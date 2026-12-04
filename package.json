@@ -1,11 +1,14 @@
 {
   "name": "gaggo-projects",
-  "version": "30.0.0",
+  "version": "31.0.0",
   "private": true,
   "description": "GaGGos Projects — grön filhostning, PWA, 420 chill",
   "scripts": {
     "start": "node serve.js 8080",
     "test": "node tests/run.js",
-    "deploy:zip": "powershell -NoProfile -ExecutionPolicy Bypass -File deploy.ps1"
+    "deploy:zip": "powershell -NoProfile -ExecutionPolicy Bypass -File deploy.ps1",
+    "sync-skit": "node scripts/sync-skit.mjs",
+    "sync-skit:watch": "node scripts/sync-skit.mjs --watch",
+    "sync-skit:autostart": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-autostart.ps1"
   }
 }

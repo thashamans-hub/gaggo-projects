@@ -1048,20 +1048,23 @@
   function renderProjects() {
     var wrap = $('#projectGrid');
     if (!wrap) return;
-    var projects = settings.projects || [];
+    // Egna projektkort + automatiskt genererade kort från skit-mappen (window.SKIT_PROJECTS).
+    var projects = (settings.projects || []).concat(window.SKIT_PROJECTS || []);
     var isLocal = /^(file:|http:\/\/(localhost|127\.0\.0\.1))/i.test(location.href);
     wrap.innerHTML = projects.map(function (p, i) {
-      var href = isLocal ? (p.href || '#') : (p.githubHref || p.href || '#');
-      var gh = p.githubHref || 'https://github.com/thashamans-hub-hub?tab=repositories';
-      return '<article class="project-card reveal" style="--pc:' + esc(p.accent || '#9bff5a') + ';animation-delay:' + (i * 70) + 'ms">' +
-        '<a class="project-main" href="' + esc(href) + '"' +
-          (String(href).indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '') + '>' +
-          '<div class="project-top"><span class="project-ic">' + esc(p.icon || '🌿') + '</span>' + icon('external') + '</div>' +
-          '<h3>' + esc(p.name) + '</h3><p>' + esc(p.desc || '') + '</p>' +
-          '<div class="tags">' + (p.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
-        '</a>' +
-        '<a class="project-gh" href="' + esc(gh) + '" target="_blank" rel="noopener">GitHub ↗</a>' +
-      '</article>';
+      var href = p.href ? (isLocal ? p.href : (p.githubHref || p.href)) : (p.githubHref || '');
+      var external = String(href).indexOf('http') === 0;
+      var inner =
+        '<div class="project-top"><span class="project-ic">' + esc(p.icon || '🌿') + '</span>' + (href ? icon('external') : '') + '</div>' +
+        '<h3>' + esc(p.name) + '</h3><p>' + esc(p.desc || '') + '</p>' +
+        '<div class="tags">' + (p.tags || []).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>';
+      var main = href
+        ? '<a class="project-main" href="' + esc(href) + '"' + (external ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>'
+        : '<div class="project-main">' + inner + '</div>';
+      var gh = p.githubHref
+        ? '<a class="project-gh" href="' + esc(p.githubHref) + '" target="_blank" rel="noopener">GitHub ↗</a>'
+        : '';
+      return '<article class="project-card reveal" style="--pc:' + esc(p.accent || '#9bff5a') + ';animation-delay:' + (i * 70) + 'ms">' + main + gh + '</article>';
     }).join('');
     observeReveals(wrap);
   }
@@ -1948,6 +1951,7 @@
       { name: 'Växla bakgrundsbild', icon: 'image', run: function () { theme.wallpaper = !theme.wallpaper; Store.saveSettings({ theme: { wallpaper: theme.wallpaper } }); applyTheme(); fillSettingsForm(); } },
       { name: 'Byt accentfärg', icon: 'sparkle', run: function () { var a = ['lime', 'mint', 'amber', 'violet']; theme.accent = a[(a.indexOf(theme.accent) + 1) % a.length]; Store.saveSettings({ theme: { accent: theme.accent } }); applyTheme(); fillSettingsForm(); } },
       { name: 'Exportera metadata (JSON)', icon: 'download', run: function () { downloadText('terrarium-files.json', Store.exportMetadata()); } },
+      { name: 'Exportera full backup (JSON)', icon: 'download', run: function () { downloadText('gaggo-full-backup.json', Store.exportFullBackup()); } },
       { name: 'Kortkommandon', icon: 'info', run: function () { openModal('shortcutsModal'); } },
       { name: 'Gå till filerna', icon: 'files', run: function () { $('#vault').scrollIntoView({ behavior: 'smooth' }); } },
       { name: 'Gå till projekten', icon: 'leaf', run: function () { $('#projects').scrollIntoView({ behavior: 'smooth' }); } },

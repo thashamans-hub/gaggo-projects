@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 30.0
+## Nya i 31.0
+
+- **Gist-backup & full JSON-export** – full backup (filer + inställningar + achievements + aktivitet) via kommandopalett.
+
+# Nya i 30.0
 
 - **Final release** – polish, QA och dokumentation efter stegen 21.0–29.0 (auto-organize, collections, sync, share-roller, onboarding, keyboard, skalbarhet, notes).
 

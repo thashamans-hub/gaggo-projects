@@ -45,7 +45,7 @@ async function test(name, fn) {
   const Z = sandbox.TerrariumZip;
   const ZR = sandbox.TerrariumZipReader;
 
-  console.log('\n🌿 GaGGos Projects 30.0 – tester\n');
+  console.log('\n🌿 GaGGos Projects 31.0 – tester\n');
 
   await test('standardinställningar laddas', () => {
     assert.strictEqual(T.settings.provider, 'tmpfiles');
@@ -268,6 +268,19 @@ async function test(name, fn) {
     assert.strictEqual(T.getSessionUser().email, 'gaggo@gaggo.se');
     T.clearSessionUser();
     assert.strictEqual(T.getSessionUser(), null);
+  });
+
+  await test('full backup exporterar filer, inställningar och achievements', () => {
+    T.clearMetadata();
+    T.importMetadata(JSON.stringify({ files: [{ id: 'fb1', name: 'hej.txt', size: 3, tags: [] }] }));
+    T.saveSettings({ provider: 'tmpfiles' });
+    T.unlockAchievement('first');
+    const full = JSON.parse(T.exportFullBackup());
+    assert.ok(full.files && full.files.length >= 1, 'filer ska finnas med');
+    assert.strictEqual(full.settings.provider, 'tmpfiles');
+    assert.ok(full.achievements.includes('first'), 'achievements ska finnas med');
+    T.clearMetadata();
+    T.resetSettings();
   });
 
   console.log(`\n${passed} tester godkända, ${failed} misslyckade 🌿\n`);

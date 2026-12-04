@@ -46,6 +46,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 📦 Skalbarhet | Filvyn återställer visningsgräns vid filter/sök; effektiv stor-databas |
 | 📝 Notes | Anteckningar per fil bevaras även i delade samlingar vid sparamling |
 | 🏁 Release | Final release v30.0 – polish, QA, dokumentation |
+| 💾 Backup | Gist-backup + full JSON-export (filer + inställningar + achievements + aktivitet) |
 
 ## 🚀 Kom igång
 

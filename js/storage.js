@@ -747,6 +747,18 @@
       return function () { if (h && h.subscription && h.subscription.unsubscribe) h.subscription.unsubscribe(); };
     },
 
+    // Fullständig backup-export: filer + inställningar + achievements + aktivitet.
+    exportFullBackup: function () {
+      return JSON.stringify({
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        files: localFiles(),
+        settings: settings,
+        achievements: Store.getAchievements(),
+        activity: Store.getActivity()
+      }, null, 2);
+    },
+
     // Flytta metadata mellan adaptrar (t.ex. lokal demo -> moln)
     exportMetadata: function () {
       return JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), files: localFiles() }, null, 2);
