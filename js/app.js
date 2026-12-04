@@ -132,14 +132,15 @@
 
   function searchScore(f, q) {
     if (!q.text.length) return 1;
-    var best = 0;
+    var score = 0;
     q.text.forEach(function (t) {
-      best = Math.max(best,
+      score += Math.max(
         fuzzyScore(f.name, t),
         fuzzyScore(f.folder, t),
-        fuzzyScore(String(f.tags || []).join(' '), t));
+        fuzzyScore(String(f.tags || []).join(' '), t)
+      );
     });
-    return best;
+    return score;
   }
 
   function runContentSearch(term) {
