@@ -1989,6 +1989,9 @@
       { name: 'Ladda upp från URL', icon: 'link', run: uploadFromUrl },
       { name: 'Auto-tagga alla filer', icon: 'sparkle', run: autoTagAll },
       { name: 'Starta slideshow', icon: 'image', run: toggleSlideshow },
+      { name: 'Nästa bild i slideshow', icon: 'image', run: function () { slideshowNext(); } },
+      { name: 'Släpp slideshow', icon: 'image', run: function () { if (state.slideTimer) { clearInterval(state.slideTimer); state.slideTimer = null; toast('Slideshow pausad'); } } },
+      { name: 'Rensa temporära uppladdningar', icon: 'trash', run: function () { Store.clearPendingUploads().then(function () { toast('Temporära uppladdningar rensade 🧹'); }).catch(function () { toast('Kunde inte rensa temporära uppladdningar', 'err'); }); } },
       { name: 'Nytt textfiler', icon: 'edit', run: function () {
         var text = prompt('Skriv texten till en ny .txt-fil:');
         if (text == null || !text.trim()) return;
@@ -2011,11 +2014,30 @@
     ];
   }
 
+  // NLP-fuzzy: multi-token AND-ranking för kommandon – alla token måste matcha (fuzzy), sedan total score.
+  function commandScore(c, q) {
+    var name = String(c.name || '').toLowerCase();
+    if (!q || !String(q).trim()) return 1;
+    var tokens = String(q).trim().split(/\s+/).filter(function (t) { return t.length > 0; });
+    if (!tokens.length) return 1;
+    var total = 0;
+    var ok = true;
+    tokens.forEach(function (t) {
+      var s = fuzzyScore(name, t);
+      if (!s) ok = false; else total += s;
+    });
+    return ok ? total : 0;
+  }
+
   function renderPalette() {
     var q = ($('#paletteInput').value || '').trim().toLowerCase();
-    var cmds = paletteCommands().filter(function (c) {
-      return !q || c.name.toLowerCase().indexOf(q) >= 0 || fuzzyMatch(c.name, q);
-    });
+    var allCmds = paletteCommands();
+    var cmds = !q
+      ? allCmds
+      : allCmds.map(function (c) { return { c: c, score: commandScore(c, q) }; })
+        .filter(function (x) { return x.score > 0; })
+        .sort(function (a, b) { return b.score - a.score || String(a.c.name).localeCompare(String(b.c.name)); })
+        .map(function (x) { return x.c; });
     var files = state.files.filter(function (f) {
       return q && ((f.name || '').toLowerCase().indexOf(q) >= 0 || fuzzyMatch(f.name, q));
     }).slice(0, 5).map(function (f) {

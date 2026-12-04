@@ -52,6 +52,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 🎞️ Slideshow | v2 – blandat (shuffle) + interval justerbart |
 | 🔐 Backup | WebCrypto AES-GCM-kryptering av full backup (PBKDF2 + AES-GCM) |
 | 🧹 Cache | Offline cache-hantering – IDB-clear + pending-uppladdningsrensning |
+| 🧠 Command palette | Deep NLP-fuzzy AND-ranking + action-kommandon (släpp slideshow, rensa temporära) |
 
 ## 🚀 Kom igång
 
