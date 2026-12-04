@@ -50,6 +50,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 👥 Realtime | Supabase realtime-subscription på `vault_files` för collaboration |
 | 🔍 Sök | Smart sök 2.0 – multi-token AND-ranking |
 | 🎞️ Slideshow | v2 – blandat (shuffle) + interval justerbart |
+| 🔐 Backup | WebCrypto AES-GCM-kryptering av full backup (PBKDF2 + AES-GCM) |
 
 ## 🚀 Kom igång
 

@@ -121,7 +121,11 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
-## 4. Nytt i 34.0
+## 4. Nytt i 35.0
+
+- **WebCrypto AES-GCM** – kryptera full backup med lösenord (PBKDF2 + AES-GCM).
+
+# 4. Nytt i 34.0
 
 - **Slideshow v2** – blandat (shuffle) + interval justerbart.
 

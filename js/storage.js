@@ -759,6 +759,63 @@
       }, null, 2);
     },
 
+    // Fullständig backup-export: filer + inställningar + achievements + aktivitet.
+    exportFullBackup: function () {
+      return JSON.stringify({
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        files: localFiles(),
+        settings: settings,
+        achievements: Store.getAchievements(),
+        activity: Store.getActivity()
+      }, null, 2);
+    },
+
+    // Kryptera full backup med AES-GCM (PBKDF2 + lösenord) och returnera base64.
+    encryptBackup: function (json, password) {
+      return new Promise(function (resolve, reject) {
+        if (!window.crypto || !crypto.subtle) return reject(new Error('WebCrypto stöds inte i denna webbläsare'));
+        var enc = new TextEncoder();
+        crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey'])
+          .then(function (baseKey) {
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode('gaggo-terrarium-salt'), iterations: 250000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+          })
+          .then(function (key) {
+            var iv = crypto.getRandomValues(new Uint8Array(12));
+            return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, enc.encode(json)).then(function (buf) {
+              var bytes = new Uint8Array(buf);
+              var withIv = new Uint8Array(12 + bytes.length);
+              withIv.set(iv, 0);
+              withIv.set(bytes, 12);
+              var bin = [];
+              for (var i = 0; i < withIv.length; i++) bin.push(String.fromCharCode(withIv[i]));
+              resolve(btoa(String.fromCharCode.apply(null, bin)));
+            });
+          })
+          .catch(reject);
+      });
+    },
+
+    // Dekryptera base64-lagrad full backup med AES-GCM + lösenord.
+    decryptBackup: function (b64, password) {
+      return new Promise(function (resolve, reject) {
+        if (!window.crypto || !crypto.subtle) return reject(new Error('WebCrypto stöds inte i denna webbläsare'));
+        var bin = atob(b64 || '');
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var enc = new TextEncoder();
+        crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey'])
+          .then(function (baseKey) {
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode('gaggo-terrarium-salt'), iterations: 250000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+          })
+          .then(function (key) {
+            return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12)).then(function (buf) {              return new TextDecoder().decode(buf);
+            });
+          })
+          .catch(reject);
+      });
+    },
+
     // Flytta metadata mellan adaptrar (t.ex. lokal demo -> moln)
     exportMetadata: function () {
       return JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), files: localFiles() }, null, 2);

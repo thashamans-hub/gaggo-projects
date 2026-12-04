@@ -38,7 +38,11 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
-## Nya i 34.0
+## Nya i 35.0
+
+- **WebCrypto AES-GCM** – kryptering av full backup med lösenord (PBKDF2 + AES-GCM).
+
+# Nya i 34.0
 
 - **Slideshow v2** – blandat (shuffle) + interval justerbart.
 

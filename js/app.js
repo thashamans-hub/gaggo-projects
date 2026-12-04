@@ -1960,6 +1960,7 @@
       { name: 'Byt accentfärg', icon: 'sparkle', run: function () { var a = ['lime', 'mint', 'amber', 'violet']; theme.accent = a[(a.indexOf(theme.accent) + 1) % a.length]; Store.saveSettings({ theme: { accent: theme.accent } }); applyTheme(); fillSettingsForm(); } },
       { name: 'Exportera metadata (JSON)', icon: 'download', run: function () { downloadText('terrarium-files.json', Store.exportMetadata()); } },
       { name: 'Exportera full backup (JSON)', icon: 'download', run: function () { downloadText('gaggo-full-backup.json', Store.exportFullBackup()); } },
+      { name: 'Kryptera full backup (AES-GCM)', icon: 'lock', run: async function () { var pw = prompt('Lösenord för kryptering (minst 8 tecken):'); if (!pw || pw.length < 8) { toast('Ogiltigt lösenord', 'err'); return; } var json = Store.exportFullBackup(); var b64 = await Store.encryptBackup(json, pw); downloadText('gaggo-full-backup.enc', b64); toast('Krypterad backup skapad 🔐'); } },
       { name: 'Kortkommandon', icon: 'info', run: function () { openModal('shortcutsModal'); } },
       { name: 'Gå till filerna', icon: 'files', run: function () { $('#vault').scrollIntoView({ behavior: 'smooth' }); } },
       { name: 'Gå till projekten', icon: 'leaf', run: function () { $('#projects').scrollIntoView({ behavior: 'smooth' }); } },
