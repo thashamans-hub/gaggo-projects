@@ -18,6 +18,7 @@
   var LS_ALBUMS = 'terrarium.albums.v1';
   var LS_SAVED = 'terrarium.saved-collections.v1';
   var LS_SESSION = 'terrarium.session.v1';
+  var LS_STREAK = 'terrarium.streak.v1';
   var DB_NAME = 'terrarium-files';
   var STORE = 'files';
 
@@ -833,7 +834,21 @@
       list.unshift({ id: uid(), action: action, detail: String(detail || ''), at: new Date().toISOString() });
       if (list.length > 100) list = list.slice(0, 100);
       writeJSON(LS_ACTIVITY, list);
+      try { Store.touchStreak(); } catch (e) {}
       return list;
+    },
+
+    // Streak – antal dagar i rad med registrerad aktivitet.
+    getStreak: function () { return readJSON(LS_STREAK, { streak: 0, lastDay: '' }); },
+    touchStreak: function () {
+      var s = Store.getStreak() || { streak: 0, lastDay: '' };
+      var today = new Date().toISOString().slice(0, 10);
+      if (s.lastDay === today) return s;
+      var yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      var streak = (s.lastDay === yesterday) ? (s.streak || 0) + 1 : 1;
+      var next = { streak: streak, lastDay: today };
+      writeJSON(LS_STREAK, next);
+      return next;
     },
 
     exportCSV: function () {

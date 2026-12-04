@@ -54,6 +54,7 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 🧹 Cache | Offline cache-hantering – IDB-clear + pending-uppladdningsrensning |
 | 🧠 Command palette | Deep NLP-fuzzy AND-ranking + action-kommandon (släpp slideshow, rensa temporära) |
 | 🌐 Social | Offentlig profil-/embed-gallery-sida (`embed.html`) med bildgalleri, `?img=<id>`, `?q=<search>` |
+| 🏆 Gamification | Streak, utmaningar och milstolpar (v2) – streaks, daily challenges, 100-fil-milstolpe |
 
 ## 🚀 Kom igång
 

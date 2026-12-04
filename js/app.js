@@ -730,7 +730,10 @@
     { id: 'resurrect', icon: '🔄', name: 'Återupplivare', desc: 'Återställ en fil ur papperskorgen', test: function (c) { return c.restored >= 1; } },
     { id: 'detective', icon: '🔍', name: 'Dubbelspår', desc: 'Upptäck ett dublett-par', test: function (c) { return c.duplicates >= 1; } },
     { id: 'backup', icon: '💾', name: 'Säkerhetsmedveten', desc: 'Skapa en full backup', test: function (c) { return c.backup; } },
-    { id: 'director', icon: '🎬', name: 'Regissör', desc: 'Starta ett slideshow', test: function (c) { return c.slideshow; } }
+    { id: 'director', icon: '🎬', name: 'Regissör', desc: 'Starta ett slideshow', test: function (c) { return c.slideshow; } },
+    { id: 'streak7', icon: '🏆', name: 'Månadens öga', desc: '7 dagar i rad med aktivitet', test: function (c) { return c.streak >= 7; } },
+    { id: 'daily5', icon: '📅', name: 'Dagens utmaning', desc: '5 uppladdningar på en dag', test: function (c) { return c.dailyUploads >= 5; } },
+    { id: 'hundred', icon: '🌍', name: 'Jordens bevarare', desc: 'Samla 100 filer', test: function (c) { return c.files >= 100; } }
   ];
 
   function badgeContext() {
@@ -753,7 +756,10 @@
       restored: Store.getActivity().filter(function (a) { return a.action === 'restore'; }).length,
       duplicates: files.filter(isDuplicate).length,
       backup: Store.getActivity().some(function (a) { return a.action === 'backup'; }),
-      slideshow: Store.getActivity().some(function (a) { return a.action === 'slideshow'; })
+      slideshow: Store.getActivity().some(function (a) { return a.action === 'slideshow'; }),
+      streak: (Store.getStreak() || { streak: 0 }).streak,
+      dailyUploads: Store.getActivity().filter(function (a) { return a.action === 'upload' && String(a.at || '').slice(0, 10) === new Date().toISOString().slice(0, 10); }).length,
+      shares: Store.getActivity().filter(function (a) { return String(a.action).indexOf('share') === 0; }).length
     };
   }
 
