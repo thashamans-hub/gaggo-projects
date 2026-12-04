@@ -38,6 +38,10 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
+## Nya i 41.0
+
+- **PWA-installbanner & manifest förbättringar** – nya ikoner i manifestet, förbättrad install-barrahantering.
+
 ## Nya i 40.0
 
 - **Final launch** – polish, QA, deploy och slutgiltig release (v40.0).

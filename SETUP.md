@@ -121,6 +121,10 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
+## 4. Nytt i 41.0
+
+- **PWA-installbanner & manifest förbättringar** – nya ikoner i manifestet, förbättrad install-barrahantering.
+
 ## 4. Nytt i 40.0
 
 - **Final launch** – polish, QA, deploy och slutgiltig release (v40.0).
