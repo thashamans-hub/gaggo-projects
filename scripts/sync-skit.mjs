@@ -94,6 +94,9 @@ function argValue(name, fallback) {
 const SOURCE = path.resolve(argValue('--source', DEFAULT_SOURCE));
 const WATCH = argv.includes('--watch');
 const DEPLOY = !argv.includes('--no-deploy') && process.env.SKIT_DEPLOY !== '0';
+// auto (standard) = Netlify först, sedan git, sist ZIP.
+// Sätt SKIT_DEPLOY_TARGET=git|netlify|zip för att tvinga en metod.
+const DEPLOY_TARGET = String(process.env.SKIT_DEPLOY_TARGET || 'auto').toLowerCase();
 const DEPLOY_ZIP =
   process.env.SKIT_DEPLOY_ZIP ||
   path.join(process.env.TEMP || process.env.TMP || SITE_ROOT, 'gaggo-projects-deploy.zip');
@@ -400,11 +403,13 @@ async function makeZip(zipPath) {
 
 async function deploy() {
   if (!DEPLOY) { console.log('[sync-skit] Deploy avstängt.'); return; }
+  const wantNetlify = DEPLOY_TARGET === 'auto' || DEPLOY_TARGET === 'netlify';
+  const wantGit = DEPLOY_TARGET === 'auto' || DEPLOY_TARGET === 'git';
 
   // 1) Netlify CLI med token
   const token = process.env.NETLIFY_AUTH_TOKEN;
   const siteId = process.env.NETLIFY_SITE_ID;
-  if (token && siteId) {
+  if (wantNetlify && token && siteId) {
     try {
       console.log('[sync-skit] Deployar till Netlify (netlify-cli)…');
       const { stdout, stderr } = await run(
@@ -423,7 +428,7 @@ async function deploy() {
   }
 
   // 2) git-push om källan är ett git-repo med origin
-  if (await pathExists(path.join(SITE_ROOT, '.git'))) {
+  if (wantGit && await pathExists(path.join(SITE_ROOT, '.git'))) {
     try {
       const { stdout: remote } = await run('git', ['-C', SITE_ROOT, 'remote', 'get-url', 'origin']);
       if (remote.trim()) {
