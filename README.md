@@ -56,6 +56,9 @@ En **statisk, episk filhostnings-sida** byggd i ren HTML/CSS/JS – ingen build,
 | 🧠 Command palette | Deep NLP-fuzzy AND-ranking + action-kommandon (släpp slideshow, rensa temporära) |
 | 🌐 Social | Offentlig profil-/embed-gallery-sida (`embed.html`) med bildgalleri, `?img=<id>`, `?q=<search>` |
 | 🏆 Gamification | Streak, utmaningar och milstolpar (v2) – streaks, daily challenges, 100-fil-milstolpe |
+| 🩺 Dataintegritet | Diagnostik, metadata-validering och papperskorgs-retention |
+| 🏷️ Tagghantering | Byt namn på/slå ihop taggar över hela samlingen |
+| 📥 Import & rotation | Import-strategier (merge/replace/keep-newest) + aktivitetsrotation |
 
 ## 🚀 Kom igång
 

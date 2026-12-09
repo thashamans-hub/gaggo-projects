@@ -65,8 +65,10 @@ Watchern håller `site/js/skit-projects.js` uppdaterad och försöker sedan **de
 1. **Netlify CLI** om miljövariablerna `NETLIFY_AUTH_TOKEN` **och** `NETLIFY_SITE_ID` är satta
    → `npx netlify-cli@latest deploy --prod --dir site --site <id>`.
    - `NETLIFY_AUTH_TOKEN`: Netlify → *User settings → Applications → Personal access tokens*
-   - `NETLIFY_SITE_ID`: Netlify → *Site configuration → General → Site ID / API ID*
-   - Sätt dem som användar-/systemmiljövariabler så schemalagda uppgiften ser dem.
+   - `NETLIFY_SITE_ID`: samma värde som UI:ns **App ID** / **Project ID** (tidigare "Site ID") – API:ns `site_id`.
+   - **Enklast:** `powershell -File scripts/set-netlify-env.ps1` – sparar värdena i `site/.env.local`
+     som läses automatiskt av både watchern och `deploy.ps1` (filen är gitignorerad).
+   - Alternativt: sätt dem som användar-/systemmiljövariabler.
    - Sajtkällan ska vara denna `site/`-mapp (som är det som ligger på `gaggo-projects` idag).
 2. **git push** om `site/` är ett git-repo med `origin` (då räcker det om Netlify är kopplat till repot).
 3. Annars bygger watchern en **deploy-ZIP** (`%TEMP%\gaggo-projects-deploy.zip`, ändra med `SKIT_DEPLOY_ZIP`)

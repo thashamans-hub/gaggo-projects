@@ -1,5 +1,5 @@
 /* TERRARIUM service worker — offline shell + cache */
-var CACHE = 'gaggo-v51';
+var CACHE = 'gaggo-v61';
 var SHELL = [
   './',
   './index.html',

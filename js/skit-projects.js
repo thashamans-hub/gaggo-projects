@@ -1,7 +1,7 @@
 /* ============================================================
    AUTO-GENERERAD av scripts/sync-skit.mjs — ändra inte för hand!
    Källa: C:/Users/Genc/Desktop/skit
-   Skapad: 2026-12-04T05:24:13.216Z
+   Skapad: 2026-12-09T06:08:20.484Z
    5 projektkort från mappar i källan.
    ============================================================ */
 window.SKIT_PROJECTS = [
@@ -13,8 +13,8 @@ window.SKIT_PROJECTS = [
     "accent": "#9bff5a",
     "source": "skit",
     "folder": "ADB-Telefonstart",
-    "fileCount": 4,
-    "updatedAt": "2026-12-02T03:28:14.292Z",
+    "fileCount": 8,
+    "updatedAt": "2026-12-06T21:21:54.012Z",
     "githubHref": "",
     "href": ""
   },
@@ -60,7 +60,7 @@ window.SKIT_PROJECTS = [
     "source": "skit",
     "folder": "Swemaps",
     "fileCount": 14,
-    "updatedAt": "2026-12-04T05:24:12.127Z",
+    "updatedAt": "2026-12-09T04:07:08.570Z",
     "githubHref": "https://github.com/thashamans-hub/swemaps",
     "href": ""
   },

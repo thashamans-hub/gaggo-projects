@@ -110,7 +110,13 @@
     return out.filter(function (t, i) { return out.indexOf(t) === i; });
   }
 
-  function localFiles() { return readJSON(LS_FILES, []); }
+  function localFiles() {
+    var files = readJSON(LS_FILES, []);
+    // Optimera – ta bort tomma poster
+    var clean = files.filter(function (f) { return f && f.id; });
+    if (clean.length !== files.length) writeJSON(LS_FILES, clean);
+    return clean;
+  }
   function saveLocalFiles(list) { writeJSON(LS_FILES, list); }
 
   function upsertLocal(meta) {
@@ -810,6 +816,22 @@
       return JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), files: localFiles() }, null, 2);
     },
 
+    // Exportera full backup med integritetsalternativ
+    exportFullBackup: function (options) {
+      var opts = options || {};
+      var json = JSON.stringify({
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        files: localFiles(),
+        settings: settings,
+        achievements: Store.getAchievements(),
+        activity: Store.getActivity()
+      }, null, 2);
+      // Filtrera bort känslig information om så begärs
+      if (!opts.includeTags) json = JSON.parse(json); json.files = json.files.map(function (f) { var filtered = { id: f.id, name: f.name, size: f.size, type: f.type }; if (!opts.includeTags) delete f.tags; if (!opts.includeNotes) delete f.note; if (!opts.includeFolder) delete f.folder; return filtered; }); json = JSON.stringify(json, null, 2);
+      return json;
+    },
+
     importMetadata: function (json) {
       var data = JSON.parse(json);
       var incoming = Array.isArray(data) ? data : (data.files || []);
@@ -821,6 +843,30 @@
       });
       saveLocalFiles(merged);
       return merged.length;
+    },
+
+    // Import med strategi: merge (standard), replace eller keep-newest.
+    importMetadataWithStrategy: function (json, strategy) {
+      var data = JSON.parse(json);
+      var incoming = (Array.isArray(data) ? data : (data.files || [])).filter(function (f) { return f && f.id; });
+      var strat = strategy || 'merge';
+      if (strat === 'replace') {
+        saveLocalFiles(incoming);
+        return incoming.length;
+      }
+      if (strat === 'keep-newest') {
+        var merged = localFiles().slice();
+        incoming.forEach(function (f) {
+          var i = merged.findIndex(function (x) { return x.id === f.id; });
+          if (i < 0) { merged.unshift(f); return; }
+          var oldAt = Date.parse(merged[i].createdAt || '') || 0;
+          var newAt = Date.parse(f.createdAt || '') || 0;
+          if (newAt >= oldAt) merged[i] = f;
+        });
+        saveLocalFiles(merged);
+        return merged.length;
+      }
+      return Store.importMetadata(json);
     },
 
     clearMetadata: function () { saveLocalFiles([]); },
@@ -851,14 +897,36 @@
       return next;
     },
 
+    // Aktivitetsrotation – begränsa eller rensa loggen.
+    pruneActivity: function (keep) {
+      var n = Math.max(0, Number(keep) || 50);
+      var list = Store.getActivity();
+      var kept = list.slice(0, n);
+      writeJSON(LS_ACTIVITY, kept);
+      return { removed: list.length - kept.length, kept: kept.length };
+    },
+    clearActivity: function () { writeJSON(LS_ACTIVITY, []); return []; },
+    exportActivity: function () {
+      return JSON.stringify({
+        app: 'GaGGos Projects',
+        exportedAt: new Date().toISOString(),
+        activity: Store.getActivity()
+      }, null, 2);
+    },
+
     exportCSV: function () {
-      var cols = ['id', 'name', 'size', 'type', 'path', 'url', 'createdAt', 'starred', 'pinned', 'folder', 'tags'];
+      var cols = ['id', 'name', 'size', 'type', 'path', 'url', 'createdAt', 'starred', 'pinned', 'folder', 'tags', 'note', 'activity', 'backup', 'slideshow'];
       function cell(v) {
         var s = Array.isArray(v) ? v.join('; ') : (v == null ? '' : String(v));
         return '"' + s.replace(/"/g, '""') + '"';
       }
       var lines = [cols.join(',')];
-      localFiles().forEach(function (f) { lines.push(cols.map(function (c) { return cell(f[c]); }).join(',')); });
+      localFiles().forEach(function (f) {
+        var activity = Store.getActivity().filter(function (a) { return a.id === f.id; }).length;
+        var backup = Store.getActivity().some(function (a) { return a.action === 'backup'; });
+        var slideshow = Store.getActivity().some(function (a) { return a.action === 'slideshow'; });
+        lines.push([cell(f.id), cell(f.name), cell(f.size), cell(f.type), cell(f.path), cell(f.url), cell(f.createdAt), cell(f.starred), cell(f.pinned), cell(f.folder), cell(f.tags), cell(f.note), cell(activity), cell(backup), cell(slideshow)].join(','));
+      });
       return '\ufeff' + lines.join('\r\n');
     },
 
@@ -875,6 +943,22 @@
     /* Papperskorg – metadata flyttas, blobar och molnobjekt lämnas kvar
        tills användaren rensar dem permanent. */
     getTrash: function () { return readJSON(LS_TRASH, []); },
+    saveTrash: function (list) { writeJSON(LS_TRASH, list || []); return list || []; },
+
+    // Permanent rensning av papperskorgsposter äldre än N dagar (default 30).
+    purgeTrashOlderThan: function (days) {
+      var d = Number(days);
+      if (!isFinite(d) || d < 0) d = 30;
+      var cutoff = Date.now() - d * 86400000;
+      var kept = [];
+      var removed = 0;
+      Store.getTrash().forEach(function (t) {
+        var at = Date.parse((t && t.deletedAt) || '') || 0;
+        if (at && at < cutoff) removed++; else kept.push(t);
+      });
+      writeJSON(LS_TRASH, kept);
+      return { removed: removed, kept: kept.length };
+    },
 
     softDelete: function (meta) {
       var list = readJSON(LS_TRASH, []);
@@ -927,6 +1011,24 @@
       return list;
     },
 
+    // Byter namn på en tagg över alla filer (merge om måltaggen redan finns).
+    renameTag: function (from, to) {
+      var a = String(from || '').trim();
+      var b = String(to || '').trim();
+      if (!a || !b || a === b) return { changed: 0 };
+      var changed = 0;
+      var files = localFiles().map(function (f) {
+        var tags = Array.isArray(f.tags) ? f.tags.slice() : [];
+        if (tags.indexOf(a) < 0) return f;
+        tags = tags.map(function (t) { return t === a ? b : t; });
+        f.tags = tags.filter(function (t, i) { return tags.indexOf(t) === i; });
+        changed++;
+        return f;
+      });
+      if (changed) saveLocalFiles(files);
+      return { changed: changed };
+    },
+
     // Offline-uppladdningar sparas i IndexedDB + localStorage.
     getPendingUploads: function () { return readJSON(LS_PENDING_UPLOADS, []); },
     savePendingUploads: function (list) { writeJSON(LS_PENDING_UPLOADS, list); return list; },
@@ -959,6 +1061,71 @@
           tx.onerror = function () { reject(tx.error); };
         });
       });
+    },
+    getFileBlob: function (id) { return idbGet(id); },
+    // Optimera fil-listan i localStorage – ta bort referenser till borttagna filer.
+    optimizeLocalFiles: function () {
+      var files = localFiles().filter(function (f) { return f && f.id; });
+      writeJSON(LS_FILES, files);
+      return files.length;
+    },
+    // Hämta storage-statistik (storlek, poster, etc.)
+    getStorageStats: function () {
+      var files = localFiles();
+      var totalSize = files.reduce(function (sum, f) { return sum + (f.size || 0); }, 0);
+      var tagSet = new Set();
+      var folderSet = new Set();
+      files.forEach(function (f) {
+        (f.tags || []).forEach(function (t) { tagSet.add(t); });
+        if (f.folder) folderSet.add(f.folder);
+      });
+      return {
+        fileCount: files.length,
+        totalSize: totalSize,
+        tagCount: tagSet.size,
+        folderCount: folderSet.size,
+        activityCount: Store.getActivity().length,
+        streak: (Store.getStreak() || { streak: 0 }).streak
+      };
+    },
+    // Hälsokontroll av hela den lokala datan.
+    diagnostics: function () {
+      var files = localFiles();
+      var badFiles = files.filter(function (f) { return !f || !f.id || !f.name; });
+      var ids = {};
+      files.forEach(function (f) { if (f && f.id) ids[f.id] = (ids[f.id] || 0) + 1; });
+      var duplicateIds = Object.keys(ids).filter(function (k) { return ids[k] > 1; }).length;
+      var settingsOk = !!(settings && settings.brand && settings.provider);
+      return {
+        ok: settingsOk && badFiles.length === 0 && duplicateIds === 0,
+        settingsOk: settingsOk,
+        files: files.length,
+        invalidFiles: badFiles.length,
+        duplicateIds: duplicateIds,
+        trash: Store.getTrash().length,
+        pendingUploads: Store.getPendingUploads().length,
+        activity: Store.getActivity().length,
+        achievements: Store.getAchievements().length,
+        savedCollections: Store.getSavedCollections().length,
+        albums: Store.getAlbums().length,
+        streak: (Store.getStreak() || { streak: 0 }).streak,
+        totalSize: files.reduce(function (sum, f) { return sum + (Number(f.size) || 0); }, 0),
+        checkedAt: new Date().toISOString()
+      };
+    },
+    // Städar metadata: tar bort poster utan id/namn, dubbletter på id och dubblett-taggar.
+    validateMetadata: function () {
+      var seen = {};
+      var cleaned = [];
+      var dropped = 0;
+      localFiles().forEach(function (f) {
+        if (!f || !f.id || !f.name || seen[f.id]) { dropped++; return; }
+        seen[f.id] = 1;
+        f.tags = Array.isArray(f.tags) ? f.tags.filter(function (t, i, arr) { return t && arr.indexOf(t) === i; }) : [];
+        cleaned.push(f);
+      });
+      saveLocalFiles(cleaned);
+      return { kept: cleaned.length, dropped: dropped };
     },
 
     // Senaste kommandona i paletten.

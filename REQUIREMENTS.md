@@ -38,6 +38,14 @@
 ## Fixar i 15.3
 - GitHub Pages: proxyn används bara på Netlify; TmpFiles-upload retry:ar automatiskt (inga 405-fel i konsolen).
 
+## Nya i 55.0
+
+- **Dataintegritet** – `Store.diagnostics()` (hälsokontroll) och `Store.validateMetadata()` (städar trasiga poster, dubbletter och taggar).
+- **Papperskorgs-retention** – `Store.purgeTrashOlderThan(days)` + `Store.saveTrash()`.
+- **Tagghantering** – `Store.renameTag(from, to)` med merge över alla filer.
+- **Smart import-merge** – `importMetadataWithStrategy(json, 'merge'|'replace'|'keep-newest')`.
+- **Aktivitetsrotation** – `pruneActivity(keep)`, `clearActivity()`, `exportActivity()`.
+
 ## Nya i 41.0
 
 - **PWA-installbanner & manifest förbättringar** – nya ikoner i manifestet, förbättrad install-barrahantering.

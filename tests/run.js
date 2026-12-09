@@ -45,7 +45,7 @@ async function test(name, fn) {
   const Z = sandbox.TerrariumZip;
   const ZR = sandbox.TerrariumZipReader;
 
-  console.log('\n🌿 GaGGos Projects 41.0 – tester\n');
+  console.log('\n🌿 GaGGos Projects 55.0 – tester\n');
 
   await test('standardinställningar laddas', () => {
     assert.strictEqual(T.settings.provider, 'tmpfiles');
@@ -286,6 +286,107 @@ async function test(name, fn) {
   await test('cache rensning tillgänglig (clearLocalCache + clearPendingUploads)', () => {
     assert.strictEqual(typeof T.clearLocalCache, 'function');
     assert.strictEqual(typeof T.clearPendingUploads, 'function');
+  });
+
+  await test('diagnostik rapporterar datans hälsa', () => {
+    T.clearMetadata();
+    T.importMetadata(JSON.stringify({ files: [
+      { id: 'd1', name: 'a.txt', size: 5, tags: ['x'] },
+      { id: 'd2', name: 'b.txt', size: 7, tags: [] }
+    ] }));
+    const d = T.diagnostics();
+    assert.strictEqual(d.files, 2);
+    assert.strictEqual(d.invalidFiles, 0);
+    assert.strictEqual(d.duplicateIds, 0);
+    assert.strictEqual(d.totalSize, 12);
+    assert.strictEqual(d.ok, true);
+    T.clearMetadata();
+  });
+
+  await test('validering tar bort trasiga poster och dubbletter', () => {
+    T.clearMetadata();
+    T.importMetadata(JSON.stringify({ files: [
+      { id: 'v1', name: 'ok.txt', tags: ['a', 'a', 'b'] },
+      { id: 'v2', tags: [] }
+    ] }));
+    T.importMetadataWithStrategy(JSON.stringify({ files: [
+      { id: 'v1', name: 'dubblett.txt' },
+      { id: 'v1', name: 'dubblett2.txt' }
+    ] }), 'replace');
+    const before = T.diagnostics();
+    assert.strictEqual(before.duplicateIds, 1);
+    const r = T.validateMetadata();
+    assert.strictEqual(r.kept, 1);
+    assert.strictEqual(r.dropped, 1);
+    const files = JSON.parse(T.exportMetadata()).files;
+    assert.strictEqual(files[0].name, 'dubblett.txt');
+    assert.deepStrictEqual(files[0].tags, []);
+    T.clearMetadata();
+  });
+
+  await test('papperskorgens retention tar bort gamla poster', () => {
+    T.saveTrash([
+      { id: 'old1', meta: { id: 'old1', name: 'gammal.txt' }, deletedAt: new Date(Date.now() - 40 * 86400000).toISOString() },
+      { id: 'new1', meta: { id: 'new1', name: 'ny.txt' }, deletedAt: new Date().toISOString() }
+    ]);
+    const r = T.purgeTrashOlderThan(30);
+    assert.strictEqual(r.removed, 1);
+    assert.strictEqual(r.kept, 1);
+    assert.strictEqual(T.getTrash()[0].id, 'new1');
+    T.saveTrash([]);
+  });
+
+  await test('taggbyte slår ihop taggar över alla filer', () => {
+    T.clearMetadata();
+    T.importMetadata(JSON.stringify({ files: [
+      { id: 't1', name: 'a.txt', tags: ['gammal', 'x'] },
+      { id: 't2', name: 'b.txt', tags: ['gammal'] },
+      { id: 't3', name: 'c.txt', tags: ['annan'] },
+      { id: 't4', name: 'd.txt', tags: ['gammal', 'ny'] }
+    ] }));
+    const r = T.renameTag('gammal', 'ny');
+    assert.strictEqual(r.changed, 3);
+    const files = JSON.parse(T.exportMetadata()).files;
+    assert.deepStrictEqual(files.find(f => f.id === 't1').tags, ['ny', 'x']);
+    assert.deepStrictEqual(files.find(f => f.id === 't2').tags, ['ny']);
+    assert.deepStrictEqual(files.find(f => f.id === 't3').tags, ['annan']);
+    assert.deepStrictEqual(files.find(f => f.id === 't4').tags, ['ny']);
+    T.clearMetadata();
+  });
+
+  await test('import med strategier (keep-newest och replace)', () => {
+    T.clearMetadata();
+    T.importMetadata(JSON.stringify({ files: [
+      { id: 'i1', name: 'gammal.txt', createdAt: '2024-01-01T00:00:00Z' },
+      { id: 'i2', name: 'kvar.txt', createdAt: '2024-01-01T00:00:00Z' }
+    ] }));
+    const incoming = JSON.stringify({ files: [
+      { id: 'i1', name: 'ny.txt', createdAt: '2025-01-01T00:00:00Z' },
+      { id: 'i3', name: 'nyfil.txt', createdAt: '2025-01-01T00:00:00Z' }
+    ] });
+    T.importMetadataWithStrategy(incoming, 'keep-newest');
+    let files = JSON.parse(T.exportMetadata()).files;
+    assert.strictEqual(files.find(f => f.id === 'i1').name, 'ny.txt');
+    assert.ok(files.find(f => f.id === 'i3'));
+    assert.ok(files.find(f => f.id === 'i2'));
+    T.importMetadataWithStrategy(incoming, 'replace');
+    files = JSON.parse(T.exportMetadata()).files;
+    assert.strictEqual(files.length, 2);
+    assert.ok(!files.find(f => f.id === 'i2'));
+    T.clearMetadata();
+  });
+
+  await test('aktivitetsrotation begränsar loggen', () => {
+    T.clearActivity();
+    for (let i = 0; i < 5; i++) T.logActivity('test', 'h' + i);
+    assert.strictEqual(T.getActivity().length, 5);
+    const r = T.pruneActivity(2);
+    assert.strictEqual(r.kept, 2);
+    assert.strictEqual(r.removed, 3);
+    assert.strictEqual(T.getActivity().length, 2);
+    const exp = JSON.parse(T.exportActivity());
+    assert.strictEqual(exp.activity.length, 2);
+    T.clearActivity();
   });
 
   console.log(`\n${passed} tester godkända, ${failed} misslyckade 🌿\n`);

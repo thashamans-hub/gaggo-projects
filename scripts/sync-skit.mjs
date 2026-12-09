@@ -32,6 +32,35 @@ const execFileP = promisify(execFile);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SITE_ROOT = path.resolve(__dirname, '..');
+
+/* ---------- lokala hemligheter (.env.local / .env) ----------
+   Läses automatiskt så att vilken AI/agent som helst kan deploya
+   utan att klistra in värden manuellt. Redan satta miljövariabler
+   vinner alltid. Filerna är gitignorerade. */
+function loadEnvFile(file) {
+  try {
+    if (!fs.existsSync(file)) return;
+    fs.readFileSync(file, 'utf8').split(/\r?\n/).forEach(function (line) {
+      var m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+      if (!m) return;
+      var key = m[1];
+      var val = m[2].replace(/^["']|["']$/g, '');
+      if (!process.env[key]) process.env[key] = val;
+    });
+  } catch (e) { /* trasig env-fil ska aldrig stoppa synken */ }
+}
+[SITE_ROOT, process.cwd()].forEach(function (dir) {
+  loadEnvFile(path.join(dir, '.env.local'));
+  loadEnvFile(path.join(dir, '.env'));
+});
+
+// Snabbkoll utan att avslöja hemligheterna: node scripts/sync-skit.mjs --show-env
+if (process.argv.includes('--show-env')) {
+  var tok = process.env.NETLIFY_AUTH_TOKEN;
+  console.log('[sync-skit] NETLIFY_AUTH_TOKEN:', tok ? 'satt (' + tok.slice(0, 4) + '…)' : 'saknas');
+  console.log('[sync-skit] NETLIFY_SITE_ID:', process.env.NETLIFY_SITE_ID || 'saknas');
+  process.exit(0);
+}
 const OUT_FILE = path.join(SITE_ROOT, 'js', 'skit-projects.js');
 const ZIP_JS = path.join(SITE_ROOT, 'js', 'zip.js');
 

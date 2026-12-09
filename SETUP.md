@@ -121,6 +121,14 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 - Projektkorten längst ned redigeras i `js/config.js` under `projects`.
 - Utseende: accentfärg, wallpaper på/av, animationer och standardvy i inställningarna.
 
+## 4. Nytt i 55.0
+
+- **Dataintegritet** – diagnostik + metadata-validering.
+- **Papperskorgs-retention** – rensa poster äldre än N dagar.
+- **Tagghantering** – döp om/slå ihop taggar över alla filer.
+- **Smart import-merge** – merge, replace eller keep-newest.
+- **Aktivitetsrotation** – begränsa, rensa och exportera aktivitetsloggen.
+
 ## 4. Nytt i 41.0
 
 - **PWA-installbanner & manifest förbättringar** – nya ikoner i manifestet, förbättrad install-barrahantering.
@@ -378,7 +386,15 @@ Alla tre är gratis för statiska sajter. Ingen `npm install` behövs.
 
 ## 5. Deploy-automation
 
-- **Snabbast:** `npm run deploy:zip` (eller `powershell -File deploy.ps1`) skapar en ZIP och öppnar Netlify Drop – dra in ZIP:en.
+- **Netlify-uppgifter (token + site id):** kör `powershell -File scripts/set-netlify-env.ps1` en gång.
+  Värdena sparas i `site/.env.local` (gitignorerad, UTF-8 utan BOM) och läses automatiskt av
+  `deploy.ps1` och `scripts/sync-skit.mjs`. Miljövariabler som redan är satta vinner alltid.
+  - `NETLIFY_AUTH_TOKEN`: Netlify → *User settings → Applications → Personal access tokens*
+  - `NETLIFY_SITE_ID`: Netlify → *Project configuration → General → Project details → Project information*.
+    Etiketten varierar: **App ID** (nya upplevelsen), **Project ID** (annars, tidigare "Site ID") – men
+    det är alltid samma värde som API:ns `site_id` och CLI:ts `--site`/`siteId`.
+- **Snabbast:** `npm run deploy:zip` (eller `powershell -File deploy.ps1`). Finns uppgifterna ovan
+  deployar den automatiskt med Netlify CLI, annars skapas en ZIP och Netlify Drop öppnas – dra in ZIP:en.
 - **Automatiskt:** `.github/workflows/deploy-site.yml` bygger och deployar `site/` till Netlify vid push. Lägg till repository-secrets `NETLIFY_AUTH_TOKEN` och `NETLIFY_SITE_ID` (från Netlify → Site configuration → API ID / Personal access tokens). utan secrets hoppar jobbet över deploy men kör fortfarande checker och tester.
 
 ---

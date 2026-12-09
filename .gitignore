@@ -1,0 +1,6 @@
+# Lokala hemligheter – ska aldrig checkas in
+.env
+.env.local
+
+# Beroenden och genererat
+node_modules/

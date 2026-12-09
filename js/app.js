@@ -132,6 +132,23 @@
     return pi === b.length ? 200 - levenshtein(a, b) : 0;
   }
 
+  // Utökad sökning: stöd för tag:, folder:, type:, ext:, content: operatorer
+  function extendedSearchScore(f, q) {
+    if (!q.text.length) return 1;
+    var score = 0;
+    q.text.forEach(function (t) {
+      // För tag- och folder-sökning jämför mot specifika fält
+      var tagScore = t.indexOf('tag:') === 0 ? fuzzyScore(String(f.tags || []).join(' '), t.slice(4)) : 0;
+      var folderScore = t.indexOf('folder:') === 0 ? fuzzyScore(f.folder || '', t.slice(7)) : 0;
+      var typeScore = t.indexOf('type:') === 0 ? fuzzyScore(f.type || '', t.slice(5)) : 0;
+      var extScore = t.indexOf('ext:') === 0 ? fuzzyScore(getExt(f.name) || '', t.slice(4)) : 0;
+      var contentScore = fuzzyScore((f.note || ''), t);
+      // Använd högsta poäng från alla matchningsstrategier
+      score = Math.max(score, tagScore, folderScore, typeScore, extScore, contentScore);
+    });
+    return score;
+  }
+
   function searchScore(f, q) {
     if (!q.text.length) return 1;
     var score = 0;
@@ -1054,11 +1071,26 @@
     if (state.ready) checkAchievements();
   }
 
+  /* Bob (ECHO-7) – personlig AI-assistent. Kortet är inbyggt och visas
+     alltid, oavsett sparade inställningar. Källa: C:\Users\Genc\Documents\Standardprojekt\bob-project */
+  var BOB_PROJECT = {
+    name: 'Bob (ECHO-7)',
+    desc: 'Personlig AI-assistent med röst, verktyg, livekarta, smart home och pro-HUD. Rebuilt successor of JARVIS. Windows, macOS och Linux; Gemini Live eller lokala/andra modellmotorer.',
+    tags: ['Python', 'PyQt6', 'Voice AI', 'Gemini', 'Smart Home'],
+    icon: '🤖',
+    accent: '#5fdcff',
+    source: 'bob',
+    href: '',
+    githubHref: ''
+  };
+
   function renderProjects() {
     var wrap = $('#projectGrid');
     if (!wrap) return;
-    // Egna projektkort + automatiskt genererade kort från skit-mappen (window.SKIT_PROJECTS).
+    // Egna projektkort + automatiskt genererade kort från skit-mappen (window.SKIT_PROJECTS) + Bob.
     var projects = (settings.projects || []).concat(window.SKIT_PROJECTS || []);
+    var names = projects.map(function (p) { return String(p.name || '').toLowerCase(); });
+    if (names.indexOf('bob') < 0 && names.indexOf('bob (echo-7)') < 0) projects = projects.concat([BOB_PROJECT]);
     var isLocal = /^(file:|http:\/\/(localhost|127\.0\.0\.1))/i.test(location.href);
     wrap.innerHTML = projects.map(function (p, i) {
       var href = p.href ? (isLocal ? p.href : (p.githubHref || p.href)) : (p.githubHref || '');
@@ -1973,6 +2005,9 @@
       { name: 'Ladda ner alla som ZIP', icon: 'archive', run: function () { exportZip(state.files); } },
       { name: 'Auto-organize alla filer', icon: 'folder', run: function () { autoOrganize(state.files); } },
       { name: 'Slideshow – blandat (shuffle)', icon: 'image', run: function () { state.slideShuffle = true; toggleSlideshow(); } },
+      { name: 'Nästa bild i slideshow', icon: 'image', run: function () { slideshowNext(); } },
+      { name: 'Släpp slideshow', icon: 'image', run: function () { if (state.slideTimer) { clearInterval(state.slideTimer); state.slideTimer = null; toast('Slideshow pausad'); } } },
+      { name: 'Konfigurera slideshow', icon: 'slideshow', run: function () { var interval = prompt('Ange intervall i sekunder (t.ex. 3000):'); if (interval && !isNaN(interval) && interval > 0) { state.slideInterval = parseInt(interval); toast('Intervall satt till ' + interval + 's'); } } },
       { name: 'Visa aktivitetshistorik', icon: 'activity', run: function () { renderActivity(); openModal('activityModal'); } },
       { name: 'Rensa samlingsfilter', icon: 'sparkle', run: function () { state.collection = { type: 'all', value: '' }; renderFiles(); } },
       { name: 'Visa insikter', icon: 'chart', run: function () { renderInsights(); openModal('insightsModal'); } },
@@ -1992,6 +2027,10 @@
       } },
       { name: 'Skapa full backup (.zip)', icon: 'archive', run: createBackup },
       { name: 'Rensa cache + pending', icon: 'trash', run: function () { Store.clearPendingUploads().then(function () { return Store.clearLocalCache(); }).then(function () { toast('Cache rensad 🧹'); }).catch(function () { toast('Kunde inte rensa cache', 'err'); }); } },
+      { name: 'Kör datadiagnostik', icon: 'activity', run: function () { var d = Store.diagnostics(); toast(d.ok ? 'Diagnostik OK · ' + d.files + ' filer · ' + d.trash + ' i papperskorgen · ' + d.achievements + ' utmärkelser' : 'Problem hittade: ' + d.invalidFiles + ' trasiga, ' + d.duplicateIds + ' dubbletter'); } },
+      { name: 'Validera och städa metadata', icon: 'check', run: function () { var r = Store.validateMetadata(); toast('Metadata: ' + r.kept + ' kvar, ' + r.dropped + ' borttagna'); renderFiles(); } },
+      { name: 'Rensa papperskorg äldre än 30 dagar', icon: 'trash', run: function () { var r = Store.purgeTrashOlderThan(30); renderTrash(); toast(r.removed + ' gamla poster borttagna'); } },
+      { name: 'Begränsa aktivitetsloggen till 50', icon: 'activity', run: function () { var r = Store.pruneActivity(50); toast(r.removed + ' händelser borttagna, ' + r.kept + ' kvar'); } },
       { name: 'Ladda upp från URL', icon: 'link', run: uploadFromUrl },
       { name: 'Auto-tagga alla filer', icon: 'sparkle', run: autoTagAll },
       { name: 'Starta slideshow', icon: 'image', run: toggleSlideshow },
