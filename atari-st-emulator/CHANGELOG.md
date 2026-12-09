@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.6.0 — Performance pass
+
+### Optimized
+- NES ROM-laddning: chunked `String.fromCharCode` istället för per-byte strängkonkatenering.
+- CHIP-8-rendering: återanvänder offscreen-canvas + ImageData istället för att allokera varje frame.
+- CHIP-8-loop: startar först när ett program laddas; paus stoppar rAF-loopen helt.
+- Atari-mus: canvas-rect cachas 500 ms istället för `getBoundingClientRect` på varje mousemove (färre reflows).
+- FPS-räknare och gamepad-polling gör inget arbete när fliken är dold / Atari-panelen inte är aktiv.
+- `backdrop-filter` borttaget från paneler (dyr compositing, marginell visuell effekt).
+- Skript laddas med `defer`, och init körs direkt vid load istället för efter 200 ms.
+
 ## v2.5.0 — UX & control pass
 
 ### Added

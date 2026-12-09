@@ -42,7 +42,8 @@ h1 { margin: 0; font-size: clamp(1.8rem, 3.6vw, 2.8rem); line-height: 1.05; lett
 .pill.warn { color: #ffd28f; background: rgba(255,180,80,.1); border-color: rgba(255,180,80,.25); }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
-.panel { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 20px; box-shadow: var(--shadow); backdrop-filter: blur(12px); }
+.panel { background: rgba(18, 18, 28, 0.96); border: 1px solid var(--panel-border); border-radius: 20px; box-shadow: var(--shadow); contain: content; }
+/* backdrop-filter removed: expensive to composite every frame, visually negligible at ~96% opacity. */
 .screen-panel { padding: 20px; }
 .panel-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
 .panel-head h2, .card h2 { margin: 0; font-size: 1rem; font-weight: 650; letter-spacing: .01em; }

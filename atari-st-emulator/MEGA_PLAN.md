@@ -1,6 +1,15 @@
 # MEGA PLAN — Retro Emulator Hub Pro
 
-## V2.5 — Ny plan (utförs nu)
+## V2.6 — Performance pass (utförd)
+- [x] Snabbare NES ROM-laddning (chunked konvertering)
+- [x] CHIP-8: återanvända renderbuffrar + stoppad loop vid paus
+- [x] Atari-mus: cachad canvas-rect (mindre reflow)
+- [x] FPS/gamepad: ingen bearbetning när dold/inaktiv
+- [x] Bort med dyr `backdrop-filter`
+- [x] `defer` på skript + snabbare init
+- [x] Docs/SW/zip/GitHub uppdaterade
+
+## V2.5 — UX & control pass
 
 ### Analys
 Hubben är stabil med 4 systemytor. Nästa steg: mer kontroll, tydligare status, bättre spelbarhet på NES/CHIP-8 och proffsigare UX.

@@ -204,9 +204,20 @@ EstyJs.Keyboard = function (opts) {
         }
     }
 
+    // Cache the canvas rect briefly: getBoundingClientRect can force layout on every mousemove.
+    var _rectCache = null, _rectTime = 0;
+    function canvasRect() {
+        var now = (window.performance && performance.now) ? performance.now() : Date.now();
+        if (!_rectCache || now - _rectTime > 500) {
+            var el = document.getElementById(output);
+            _rectCache = el ? el.getBoundingClientRect() : { left: 0, top: 0, width: 1, height: 1 };
+            _rectTime = now;
+        }
+        return _rectCache;
+    }
+
     function mouseMove(evt) {
-        var el = document.getElementById(output);
-        var rect = el ? el.getBoundingClientRect() : { left: 0, top: 0 };
+        var rect = canvasRect();
         mouseX = evt.pageX - (rect.left + window.scrollX);
         mouseY = evt.pageY - (rect.top + window.scrollY);
         if (oldMouseX == -10000) {
@@ -659,9 +670,9 @@ EstyJs.Keyboard = function (opts) {
 
                     dataOut.push(0xf7);
                     dataOut.push(0 | (absLeftUpSinceLast ? 8 : 0) | (absLeftDownSinceLast ? 4 : 0) | (absRightUpSinceLast ? 2 : 0) | (absRightDownSinceLast ? 1 : 0));
-                    var _el = document.getElementById(output);
-                    var _w = _el ? _el.getBoundingClientRect().width : 1;
-                    var _h = _el ? _el.getBoundingClientRect().height : 1;
+                    var _rect = canvasRect();
+                    var _w = _rect.width || 1;
+                    var _h = _rect.height || 1;
                     dataOut.push(Math.floor((mouseX / _w * mouseXmax) >> 8));
                     dataOut.push(Math.floor((mouseX / _w * mouseXmax) & 0xff));
                     dataOut.push(Math.floor((mouseY / _h * mouseYmax) >> 8));

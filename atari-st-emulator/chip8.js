@@ -127,17 +127,24 @@
 
   Chip8.prototype.render = function () {
     if (!this.drawFlag) return;
-    const ctx = this.ctx, img = ctx.createImageData(64, 32);
-    for (let i = 0; i < 64 * 32; i++) {
-      const on = this.display[i] ? 255 : 0;
-      const j = i * 4;
-      img.data[j] = on ? 124 : 10; img.data[j+1] = on ? 140 : 12; img.data[j+2] = on ? 255 : 20; img.data[j+3] = 255;
+    // Reuse offscreen canvas + ImageData instead of allocating every frame.
+    if (!this._off) {
+      this._off = document.createElement('canvas');
+      this._off.width = 64; this._off.height = 32;
+      this._offCtx = this._off.getContext('2d');
+      this._img = this._offCtx.createImageData(64, 32);
     }
-    const tmp = document.createElement('canvas'); tmp.width = 64; tmp.height = 32;
-    tmp.getContext('2d').putImageData(img, 0, 0);
+    const data = this._img.data;
+    for (let i = 0; i < 64 * 32; i++) {
+      const j = i * 4;
+      if (this.display[i]) { data[j] = 124; data[j+1] = 140; data[j+2] = 255; }
+      else { data[j] = 10; data[j+1] = 12; data[j+2] = 20; }
+      data[j+3] = 255;
+    }
+    this._offCtx.putImageData(this._img, 0, 0);
+    const ctx = this.ctx;
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#000'; ctx.fillRect(0,0,this.canvas.width,this.canvas.height);
-    ctx.drawImage(tmp, 0, 0, this.canvas.width, this.canvas.height);
+    ctx.drawImage(this._off, 0, 0, this.canvas.width, this.canvas.height);
     this.drawFlag = false;
   };
 
@@ -152,13 +159,25 @@
   };
 
   Chip8.prototype.start = function () {
-    if (this.running) return;
-    this.running = true; this.paused = false;
-    const loop = () => { if (!this.running) return; this.stepFrame(); this.raf = requestAnimationFrame(loop); };
+    this.running = true;
+    if (this.raf) return;
+    this.paused = false;
+    const loop = () => {
+      this.raf = null;
+      if (!this.running || this.paused) return;
+      this.stepFrame();
+      this.raf = requestAnimationFrame(loop);
+    };
     this.raf = requestAnimationFrame(loop);
   };
-  Chip8.prototype.stop = function () { this.running = false; if (this.raf) cancelAnimationFrame(this.raf); };
-  Chip8.prototype.pauseResume = function () { this.paused = !this.paused; return !this.paused; };
+  Chip8.prototype.stop = function () {
+    this.running = false; this.paused = true;
+    if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
+  };
+  Chip8.prototype.pauseResume = function () {
+    if (this.paused || !this.running) this.start(); else this.stop();
+    return this.running;
+  };
 
   window.Chip8 = Chip8;
 })();

@@ -104,7 +104,13 @@
 
     function startFps() {
       let frames = 0, last = performance.now();
-      const loop = (now) => { frames++; if (now - last >= 1000) { fpsEl.textContent = `FPS: ${frames}`; frames = 0; last = now; } requestAnimationFrame(loop); };
+      const loop = (now) => {
+        if (!document.hidden) {
+          frames++;
+          if (now - last >= 1000) { fpsEl.textContent = `FPS: ${frames}`; frames = 0; last = now; }
+        } else { frames = 0; last = now; }
+        requestAnimationFrame(loop);
+      };
       requestAnimationFrame(loop);
     }
 
@@ -124,7 +130,8 @@
     // Gamepad
     const gpState = { up:false,down:false,left:false,right:false,fire:false };
     function pollGamepad() {
-      const pads = navigator.getGamepads ? navigator.getGamepads() : []; const gp = pads && pads[0];
+      const atariActive = document.getElementById("panel-atari").classList.contains("active") && !document.hidden;
+      const pads = atariActive && navigator.getGamepads ? navigator.getGamepads() : []; const gp = pads && pads[0];
       const next = { up:false,down:false,left:false,right:false,fire:false };
       if (gp) {
         const axX = gp.axes[0]||0, axY = gp.axes[1]||0;
@@ -245,7 +252,10 @@
       reader.onload = () => {
         try {
           const arr = new Uint8Array(reader.result);
-          let bin = ""; for (let i=0;i<arr.length;i++) bin += String.fromCharCode(arr[i]);
+          // Chunked conversion is much faster than per-byte string concatenation for large ROMs.
+          let bin = "";
+          const CHUNK = 0x8000;
+          for (let i = 0; i < arr.length; i += CHUNK) bin += String.fromCharCode.apply(null, arr.subarray(i, i + CHUNK));
           ensure(); nes.loadROM(bin); start(); setNesStatus(`Kör: ${file.name}${fmtBytes(file.size)}`); saveNesRecent(file.name); toast(`NES laddad: ${file.name}`, 'ok');
         } catch(e) { console.error(e); setNesStatus("Kunde inte ladda ROM."); }
       };
@@ -274,12 +284,12 @@
   function initChip8() {
     const canvas = $("chip8Canvas"); canvas.width = 640; canvas.height = 320;
     const chip = new window.Chip8(canvas);
+    // Don't burn a rAF loop before a program is loaded; start on load/demo.
     let audioCtx=null, osc=null, gain=null, c8Vol=0.03;
     function ensureAudio(){ if(audioCtx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; audioCtx=new AC(); gain=audioCtx.createGain(); gain.gain.value=0; osc=audioCtx.createOscillator(); osc.type='square'; osc.frequency.value=440; osc.connect(gain).connect(audioCtx.destination); osc.start(); }
     chip.onSound = (on)=>{ if(!audioCtx) return; if(audioCtx.state==='suspended') audioCtx.resume(); gain.gain.value = on ? c8Vol : 0; };
     $("chip8Volume").addEventListener("input",e=>{ c8Vol = (e.target.value/100)*0.1; });
     $("chip8Speed").addEventListener("input",e=>{ chip.speed = parseInt(e.target.value,10)||10; });
-    chip.start();
     function setStatus(t){ $("chip8Status").textContent=t; }
     const C8_RECENT='chip8-recent';
     function renderC8Recent(){ const ul=$('chip8Recent'); if(!ul) return; let items=[]; try{items=JSON.parse(localStorage.getItem(C8_RECENT)||'[]')}catch{} ul.innerHTML=''; if(!items.length){ul.innerHTML='<li class="empty">Inga filer ännu</li>';return;} items.forEach(n=>{const li=document.createElement('li');li.textContent=n;li.title=n;ul.appendChild(li);}); }
@@ -361,7 +371,8 @@
     });
   }
 
-  window.addEventListener("load", () => setTimeout(() => {
+  // Scripts are deferred, so the DOM is ready by the time this runs.
+  window.addEventListener("load", () => {
     initGlobal(); initTabs(); initAtari(); initNES(); initChip8(); initMore();
-  }, 200));
+  });
 })();
