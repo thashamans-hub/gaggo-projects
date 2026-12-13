@@ -1,7 +1,7 @@
 /* ============================================================
    AUTO-GENERERAD av scripts/sync-skit.mjs — ändra inte för hand!
    Källa: C:/Users/Genc/Desktop/skit
-   Skapad: 2026-12-09T06:08:20.484Z
+   Skapad: 2026-12-13T18:29:58.935Z
    5 projektkort från mappar i källan.
    ============================================================ */
 window.SKIT_PROJECTS = [
@@ -59,8 +59,8 @@ window.SKIT_PROJECTS = [
     "accent": "#9bff5a",
     "source": "skit",
     "folder": "Swemaps",
-    "fileCount": 14,
-    "updatedAt": "2026-12-09T04:07:08.570Z",
+    "fileCount": 15,
+    "updatedAt": "2026-12-13T04:14:06.784Z",
     "githubHref": "https://github.com/thashamans-hub/swemaps",
     "href": ""
   },
