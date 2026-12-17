@@ -1,8 +1,8 @@
 /* ============================================================
    AUTO-GENERERAD av scripts/sync-skit.mjs — ändra inte för hand!
    Källa: C:/Users/Genc/Desktop/skit
-   Skapad: 2026-12-13T18:29:58.935Z
-   5 projektkort från mappar i källan.
+   Skapad: 2026-12-17T10:16:03.192Z
+   6 projektkort från mappar i källan.
    ============================================================ */
 window.SKIT_PROJECTS = [
   {
@@ -15,6 +15,19 @@ window.SKIT_PROJECTS = [
     "folder": "ADB-Telefonstart",
     "fileCount": 8,
     "updatedAt": "2026-12-06T21:21:54.012Z",
+    "githubHref": "",
+    "href": ""
+  },
+  {
+    "name": "ChillAI-linux",
+    "desc": "Din egen AI-kodagent – helt lokal, fristående och tillgänglig överallt via kommandot chill. Den tänker först (planerar) och kodar sedan i full autopilot med verktyg.",
+    "tags": [],
+    "icon": "📁",
+    "accent": "#9bff5a",
+    "source": "skit",
+    "folder": "ChillAI-linux",
+    "fileCount": 12,
+    "updatedAt": "2026-12-15T23:34:33.329Z",
     "githubHref": "",
     "href": ""
   },
@@ -60,7 +73,7 @@ window.SKIT_PROJECTS = [
     "source": "skit",
     "folder": "Swemaps",
     "fileCount": 15,
-    "updatedAt": "2026-12-13T04:14:06.784Z",
+    "updatedAt": "2026-12-15T22:55:51.428Z",
     "githubHref": "https://github.com/thashamans-hub/swemaps",
     "href": ""
   },
