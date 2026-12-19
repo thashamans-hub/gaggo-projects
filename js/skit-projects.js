@@ -1,20 +1,33 @@
 /* ============================================================
    AUTO-GENERERAD av scripts/sync-skit.mjs — ändra inte för hand!
    Källa: C:/Users/Genc/Desktop/skit
-   Skapad: 2026-12-17T10:16:03.192Z
-   6 projektkort från mappar i källan.
+   Skapad: 2026-12-19T07:46:23.583Z
+   8 projektkort från mappar i källan.
    ============================================================ */
 window.SKIT_PROJECTS = [
   {
-    "name": "ADB-Telefonstart",
-    "desc": "En liten \"egen adb-app\": en mapp på skrivbordet med Googles officiella ADB (Android Debug Bridge) och dubbelklick-skript som väcker/startar din gamla Samsung-telefon från Windows 11 när strömknappen…",
+    "name": "Bob jarvis",
+    "desc": "Mapp i skit.",
     "tags": [],
     "icon": "📁",
     "accent": "#9bff5a",
     "source": "skit",
-    "folder": "ADB-Telefonstart",
-    "fileCount": 8,
-    "updatedAt": "2026-12-06T21:21:54.012Z",
+    "folder": "Bob jarvis",
+    "fileCount": 0,
+    "updatedAt": "2026-12-02T10:54:59.133Z",
+    "githubHref": "",
+    "href": ""
+  },
+  {
+    "name": "ChillAI",
+    "desc": "Din egen AI-kodagent – helt lokal, fristående och tillgänglig överallt via kommandot chill. Den tänker först (planerar) och kodar sedan i full autopilot med verktyg.",
+    "tags": [],
+    "icon": "📁",
+    "accent": "#9bff5a",
+    "source": "skit",
+    "folder": "ChillAI",
+    "fileCount": 11,
+    "updatedAt": "2026-12-19T07:45:37.803Z",
     "githubHref": "",
     "href": ""
   },
@@ -26,36 +39,71 @@ window.SKIT_PROJECTS = [
     "accent": "#9bff5a",
     "source": "skit",
     "folder": "ChillAI-linux",
-    "fileCount": 12,
-    "updatedAt": "2026-12-15T23:34:33.329Z",
+    "fileCount": 14,
+    "updatedAt": "2026-12-19T07:45:42.406Z",
     "githubHref": "",
     "href": ""
   },
   {
-    "name": "nytt kanske",
-    "desc": "Mapp i skit.",
+    "name": "deepseek-orchestrator",
+    "desc": "Mr Mega Mind AI – arkitekt, planner, worker och debugger bygger hela projekt åt dig. Lokalt och gratis som standard, Claude-redo. Jobbkö, plan-godkännande, avbryt/retry, historik, artefakter, tester.",
     "tags": [
+      "Node.js",
       "Python"
     ],
     "icon": "📁",
     "accent": "#9bff5a",
     "source": "skit",
-    "folder": "nytt kanske",
+    "folder": "deepseek-orchestrator",
     "fileCount": 9,
-    "updatedAt": "2026-11-24T02:16:57.363Z",
+    "updatedAt": "2026-12-19T07:45:38.673Z",
     "githubHref": "",
     "href": ""
   },
   {
-    "name": "opencode",
-    "desc": "Mapp i skit.",
-    "tags": [],
+    "name": "GaGGo_420_IPTV_Pro",
+    "desc": "Kallkod for IPTV-spelaren.",
+    "tags": [
+      "Web"
+    ],
     "icon": "📁",
     "accent": "#9bff5a",
     "source": "skit",
-    "folder": "opencode",
-    "fileCount": 0,
-    "updatedAt": "2026-12-02T10:54:59.133Z",
+    "folder": "GaGGo_420_IPTV_Pro",
+    "fileCount": 19,
+    "updatedAt": "2026-12-19T07:45:41.834Z",
+    "githubHref": "",
+    "href": ""
+  },
+  {
+    "name": "gaggo-projects",
+    "desc": "GaGGos Projects — grön filhostning, PWA, 420 chill",
+    "tags": [
+      "Node.js",
+      "Web"
+    ],
+    "icon": "📁",
+    "accent": "#9bff5a",
+    "source": "skit",
+    "folder": "gaggo-projects",
+    "fileCount": 16,
+    "updatedAt": "2026-12-19T07:45:39.578Z",
+    "githubHref": "",
+    "href": ""
+  },
+  {
+    "name": "Mega-Chill-AI",
+    "desc": "Chillean AI - DeepSeek plans, a local worker builds, DeepSeek reviews and repairs, REA analyzes binaries. Local and free.",
+    "tags": [
+      "Node.js",
+      "Python"
+    ],
+    "icon": "📁",
+    "accent": "#9bff5a",
+    "source": "skit",
+    "folder": "Mega-Chill-AI",
+    "fileCount": 15,
+    "updatedAt": "2026-12-19T07:45:40.875Z",
     "githubHref": "",
     "href": ""
   },
@@ -72,22 +120,9 @@ window.SKIT_PROJECTS = [
     "accent": "#9bff5a",
     "source": "skit",
     "folder": "Swemaps",
-    "fileCount": 15,
-    "updatedAt": "2026-12-15T22:55:51.428Z",
+    "fileCount": 19,
+    "updatedAt": "2026-12-18T19:01:15.640Z",
     "githubHref": "https://github.com/thashamans-hub/swemaps",
-    "href": ""
-  },
-  {
-    "name": "winutil-main",
-    "desc": "A curated compilation of Windows system tasks to streamline installs, debloat with tweaks, troubleshoot with config, and configure Windows updates. Run it fresh on every new Windows install.",
-    "tags": [],
-    "icon": "📁",
-    "accent": "#9bff5a",
-    "source": "skit",
-    "folder": "winutil-main",
-    "fileCount": 11,
-    "updatedAt": "2026-11-22T22:57:46.376Z",
-    "githubHref": "",
     "href": ""
   }
 ];
